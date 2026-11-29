@@ -1,13 +1,12 @@
-# YK — Ralph
+# YK — AI Software Engineer
 
-Personal site of **YK (Youngkwang Han)**, rebuilt as a green-on-black terminal:
-visitors talk to **Ralph**, an AI assistant that answers from YK's own data, opens panels for
-projects and skills, and forwards anything it can't answer, plus contact and
-collaboration requests, to Slack.
+Personal site of **YK**, AI software engineer: a minimal, skills-focused page
+with a live AI assistant that answers from YK's own data and forwards anything it
+can't answer, plus contact and collaboration requests, to Slack.
 
 ```
 apps/
-  landing/   Vite + React · one-screen terminal with Ralph, an ASCII spider bot → Vercel
+  landing/   Vite + React · minimal one-page site (skills, AI services, live AI chat) → Vercel
   admin/     Vite + React · manage profile, entries, memory, GitHub, inbox → Vercel
   server/    Node + Hono · chat (Claude), RAG memory, Slack, admin API     → Railway
 packages/
@@ -32,18 +31,10 @@ packages/
   optional. If embeddings are unavailable, search falls back to keywords.
 - **Closing the loop**: in the admin inbox, answering an unanswered question saves
   it as an FAQ entry, so the assistant knows it next time.
-- **Ralph**: a six-legged spider robot drawn in ASCII and redrawn at ~15 fps like
-  a CLI program (`hud/avatar/ralph.ts` is a pure `state, time, level -> lines`
-  function). Idle: breathes, blinks, shifts a leg. Listening: eyes wide, a leg
-  taps per keystroke. Thinking: legs drum, spinner above. Speaking: scuttles side
-  to side; eyes and mouth follow the voice. Offline: legs folded, zZ. The text
-  stream becomes a speech-like amplitude envelope that drives Ralph and the
-  typing in sync. Optional browser TTS. Panels render as DOS boxes in the log.
-- **Language**: English by default. Writing in Korean (or asking for Korean)
-  switches the whole UI and the answers to Korean; asking for English switches back.
-- **Terminal**: numbered quick menu (type `1`–`4`), commands `HELP`, `CLS`,
-  `LANG KO|EN`, `VOICE`. Font: [Galmuri](https://github.com/quiple/galmuri)
-  (SIL OFL), self-hosted.
+- **Landing**: a minimal, English-only page in monochrome with one orange
+  accent (`#ff5a1f`). Sections: hero, what I do, skills, AI upgrade services,
+  a live "Ask my AI" chat (streams from `POST /api/chat`, falls back to email
+  when the server is offline), and contact. Fonts: Inter + JetBrains Mono.
 
 ## Develop
 
@@ -53,7 +44,7 @@ Requirements: Node 20+, Postgres 16 with `pgvector`.
 npm install
 cp apps/server/.env.example apps/server/.env   # fill in the values
 npm run dev:server    # http://localhost:8787  (migrates + seeds on first boot)
-npm run dev:landing   # http://localhost:5173  (/?avatar = motion playground)
+npm run dev:landing   # http://localhost:5173
 npm run dev:admin     # http://localhost:5174
 ```
 
