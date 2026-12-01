@@ -10,13 +10,7 @@ const PILLARS = [
   ["03", "AI for existing services", "Make what you already run smarter."]
 ];
 
-const SKILLS: [string, string[]][] = [
-  ["AI & LLM", ["Chatbots", "Automation", "AI agents", "Smart search (RAG)", "Tool connections (MCP)"]],
-  ["Frontend", ["TypeScript", "React", "Next.js", "Vue", "Three.js"]],
-  ["Mobile", ["Swift", "Kotlin", "React Native", "Flutter"]],
-  ["Backend", ["Node.js", "GraphQL", "PostgreSQL", "Firebase"]],
-  ["Infra", ["Vercel", "Railway", "Docker", "CI/CD"]]
-];
+const AI_SKILLS = ["Chatbots", "Automation", "AI agents", "Smart search (RAG)", "Tool connections (MCP)"];
 
 /** Fades children in once they scroll into view. */
 function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
@@ -94,6 +88,69 @@ function spotlight(e: MouseEvent<HTMLElement>) {
   const r = e.currentTarget.getBoundingClientRect();
   e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
   e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+}
+
+
+/** Animated sketch of a full-stack system: clients talk to a backend that runs on infrastructure. */
+function Node({ kind, title, sub }: { kind: string; title: string; sub: string }) {
+  return (
+    <div className="node" onMouseMove={spotlight}>
+      <div className={`vis ${kind}`} aria-hidden="true">
+        {kind === "browser" && (
+          <>
+            <i className="bar" />
+            <i className="l l1" />
+            <i className="l l2" />
+            <i className="l l3" />
+          </>
+        )}
+        {kind === "phone" && (
+          <>
+            <i className="notch" />
+            <i className="l l1" />
+            <i className="l l2" />
+            <i className="l l3" />
+          </>
+        )}
+        {kind === "server" && (
+          <>
+            <i className="rack r1" />
+            <i className="rack r2" />
+            <i className="rack r3" />
+          </>
+        )}
+        {kind === "db" && (
+          <>
+            <i className="disc d1" />
+            <i className="disc d2" />
+            <i className="disc d3" />
+          </>
+        )}
+      </div>
+      <h3>{title}</h3>
+      <p>{sub}</p>
+    </div>
+  );
+}
+
+function System() {
+  return (
+    <div className="system" role="img" aria-label="Frontend and mobile apps connect to a backend and database, running on infrastructure.">
+      <div className="clients">
+        <Node kind="browser" title="Frontend" sub="Web" />
+        <Node kind="phone" title="Mobile" sub="iOS · Android" />
+      </div>
+      <span className="link" />
+      <div className="infra">
+        <span className="infra-label">
+          <span className="pulse" /> Infra
+        </span>
+        <Node kind="server" title="Backend" sub="APIs" />
+        <span className="link" />
+        <Node kind="db" title="Database" sub="Data" />
+      </div>
+    </div>
+  );
 }
 
 export default function App() {
@@ -176,22 +233,32 @@ export default function App() {
           <Reveal>
             <p className="kicker">Skills</p>
           </Reveal>
-          <div className="skills">
-            {SKILLS.map(([group, items], i) => (
-              <Reveal key={group} delay={i * 70} className={i === 0 ? "featured" : ""}>
-                <div className="skill" onMouseMove={spotlight}>
-                  <h3>{group}</h3>
-                  <ul>
-                    {items.map((it, j) => (
-                      <li key={it} style={{ "--i": j } as CSSProperties}>
-                        {it}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <Reveal>
+            <div className="skill ai" onMouseMove={spotlight}>
+              <h3>AI &amp; LLM</h3>
+              <ul>
+                {AI_SKILLS.map((it, j) => (
+                  <li key={it} style={{ "--i": j } as CSSProperties}>
+                    {it}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+        </section>
+
+        <section className="wrap section">
+          <Reveal>
+            <p className="kicker">Full-stack</p>
+            <h2 className="big">
+              The whole system.
+              <br />
+              <span className="muted">Built by one person.</span>
+            </h2>
+          </Reveal>
+          <Reveal delay={120}>
+            <System />
+          </Reveal>
         </section>
 
         <section id="contact" className="wrap section contact">
