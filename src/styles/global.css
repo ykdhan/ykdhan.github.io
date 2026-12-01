@@ -48,6 +48,7 @@ h2,
 h3,
 p {
   margin: 0;
+  text-wrap: balance;
 }
 button {
   font: inherit;
@@ -219,6 +220,7 @@ main {
   }
 }
 .hero h1 {
+  text-wrap: wrap;
   margin-top: 28px;
   font-size: clamp(44px, 9vw, 108px);
   line-height: 1;
@@ -239,7 +241,11 @@ main {
     opacity: 0;
   }
 }
+.lede span {
+  display: block;
+}
 .lede {
+  text-wrap: balance;
   margin-top: 28px;
   max-width: 480px;
   font-size: clamp(17px, 2vw, 20px);
