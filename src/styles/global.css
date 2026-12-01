@@ -1016,40 +1016,6 @@ button.snode {
   color: #ffb38a;
   border-color: rgba(255, 179, 138, 0.4);
 }
-.sys-hint {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 20px;
-  margin-top: 28px;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--text-3);
-}
-.sys-hint span {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-.sys-hint .try {
-  color: var(--text-2);
-}
-.key {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-.key.req {
-  background: var(--accent);
-  box-shadow: 0 0 8px rgba(255, 90, 31, 0.8);
-}
-.key.res {
-  background: var(--text);
-}
-.key.evt {
-  background: #ffb38a;
-}
-
 /* contact */
 .contact {
   padding-bottom: 112px;

@@ -815,18 +815,6 @@ function System() {
           })}
         </svg>
       </div>
-      <figcaption className="sys-hint">
-        <span>
-          <i className="key req" /> request
-        </span>
-        <span>
-          <i className="key res" /> response
-        </span>
-        <span>
-          <i className="key evt" /> event
-        </span>
-        <span className="try">Tap a client or Automation to run a flow. Hover to trace connections.</span>
-      </figcaption>
     </figure>
   );
 }
