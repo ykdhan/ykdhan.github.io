@@ -1117,9 +1117,6 @@ export default function App() {
 
       <footer className="wrap footer">
         <span>© {new Date().getFullYear()} YK</span>
-        <a href="#top" className="to-top">
-          Back to top <span aria-hidden="true">↑</span>
-        </a>
       </footer>
     </>
   );
