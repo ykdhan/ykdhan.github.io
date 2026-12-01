@@ -34,6 +34,62 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M18 15v5M15.5 17.5h5" />
     </>
   ),
+  "s-web": (
+    <>
+      <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
+      <path d="M3 9h18" />
+      <path d="M6 6.8h.01M8.3 6.8h.01" />
+    </>
+  ),
+  "s-mobile": (
+    <>
+      <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+      <path d="M10.5 18.5h3" />
+    </>
+  ),
+  "s-admin": (
+    <>
+      <rect x="3" y="3.5" width="18" height="13" rx="2" />
+      <path d="M7.5 13v-2.5M11 13V8M14.5 13v-4M9 20.5h6M12 16.5v4" />
+    </>
+  ),
+  "s-api": <path d="M8 7l-4.5 5L8 17M16 7l4.5 5-4.5 5M13.5 4.5l-3 15" />,
+  "s-rt": (
+    <>
+      <circle cx="12" cy="12" r="1.6" />
+      <path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" />
+    </>
+  ),
+  "s-cron": (
+    <>
+      <circle cx="12" cy="13" r="7.5" />
+      <path d="M12 9v4l2.5 2M9.5 2.5h5" />
+    </>
+  ),
+  "s-ai": (
+    <>
+      <path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z" />
+      <path d="M18 15v5M15.5 17.5h5" />
+    </>
+  ),
+  "s-cache": <path d="M13 2.5L5 13.5h6.5L10.5 21.5l8.5-11.5h-6.5z" />,
+  "s-worker": <path d="M3.5 6.5h10M3.5 12h10M3.5 17.5h10M17 8.5l3.5 3.5-3.5 3.5" />,
+  "s-vec": (
+    <>
+      <path d="M6 7l11-1.5M6 7l6 10.5M17 5.5l-5 12M17 5.5l2 10M12 17.5l7-2" />
+      <circle cx="6" cy="7" r="1.8" />
+      <circle cx="17" cy="5.5" r="1.8" />
+      <circle cx="12" cy="17.5" r="1.8" />
+      <circle cx="19" cy="15.5" r="1.8" />
+    </>
+  ),
+  "s-db": (
+    <>
+      <ellipse cx="12" cy="6" rx="7" ry="2.8" />
+      <path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" />
+    </>
+  ),
+  "s-files": <path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5L12 12l8.5-4.5M12 12v9" />,
   ai: (
     <>
       <rect x="6.5" y="6.5" width="11" height="11" rx="2.5" />
@@ -342,47 +398,123 @@ function untilt(e: MouseEvent<HTMLElement>) {
 }
 
 
-/** Mini illustration inside each system node. */
-function Vis({ kind }: { kind: string }) {
-  return (
-    <div className={`vis ${kind}`} aria-hidden="true">
-      {kind === "browser" && (
-        <>
-          <i className="bar" />
-          <i className="l l1" />
-          <i className="l l2" />
-          <i className="l l3" />
-        </>
-      )}
-      {kind === "phone" && (
-        <>
-          <i className="notch" />
-          <i className="l l1" />
-          <i className="l l2" />
-          <i className="l l3" />
-        </>
-      )}
-      {kind === "server" && (
-        <>
-          <i className="rack r1" />
-          <i className="rack r2" />
-          <i className="rack r3" />
-        </>
-      )}
-      {kind === "db" && (
-        <>
-          <i className="disc d1" />
-          <i className="disc d2" />
-          <i className="disc d3" />
-        </>
-      )}
-    </div>
-  );
-}
+/* ---------- full-stack system map ---------- */
 
-type Client = "web" | "mobile";
-const EASE_IO = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+type NodeId = "web" | "mobile" | "admin" | "api" | "rt" | "cron" | "ai" | "cache" | "worker" | "vec" | "db" | "files";
+type Kind = "req" | "res" | "evt";
+type Hop = [NodeId, NodeId, Kind, string?];
+
+const COLS: [string, string][] = [
+  ["Clients", "What people use"],
+  ["Backend", "How work comes in"],
+  ["Services", "Where work gets done"],
+  ["Data", "What gets stored"]
+];
+
+const SYS: Record<NodeId, { c: number; r: number; title: string; sub: string }> = {
+  web: { c: 0, r: 0, title: "Web app", sub: "Browser" },
+  mobile: { c: 0, r: 1, title: "Mobile app", sub: "iOS · Android" },
+  admin: { c: 0, r: 2, title: "Admin console", sub: "Ops dashboard" },
+  api: { c: 1, r: 0, title: "API", sub: "REST · GraphQL" },
+  rt: { c: 1, r: 1, title: "Realtime", sub: "WebSocket" },
+  cron: { c: 1, r: 2, title: "Automation", sub: "Cron · triggers" },
+  ai: { c: 2, r: 0, title: "AI agent", sub: "LLM · tools" },
+  cache: { c: 2, r: 1, title: "Cache", sub: "Hot data" },
+  worker: { c: 2, r: 2, title: "Workers", sub: "Job queue" },
+  vec: { c: 3, r: 0, title: "Vector DB", sub: "RAG search" },
+  db: { c: 3, r: 1, title: "Database", sub: "SQL" },
+  files: { c: 3, r: 2, title: "Storage", sub: "Files · media" }
+};
+const IDS = Object.keys(SYS) as NodeId[];
+
+/** Wires always run from a lower column to the next one. The flag marks a persistent socket. */
+const EDGES: [NodeId, NodeId, boolean?][] = [
+  ["web", "api"],
+  ["mobile", "api"],
+  ["admin", "api"],
+  ["web", "rt", true],
+  ["mobile", "rt", true],
+  ["admin", "rt", true],
+  ["api", "ai"],
+  ["api", "cache"],
+  ["api", "worker"],
+  ["rt", "worker"],
+  ["cron", "worker"],
+  ["cron", "ai"],
+  ["ai", "vec"],
+  ["ai", "db"],
+  ["cache", "db"],
+  ["worker", "db"],
+  ["worker", "files"]
+];
+const edgeKey = (a: NodeId, b: NodeId) => `${a}-${b}`;
+const NEIGHBORS = IDS.reduce(
+  (m, id) => ({ ...m, [id]: new Set(EDGES.flatMap(([a, b]) => (a === id ? [b] : b === id ? [a] : []))) }),
+  {} as Record<NodeId, Set<NodeId>>
+);
+
+/** Each flow is a list of steps; hops inside a step run at the same time. */
+const FLOWS: Record<string, Hop[][]> = {
+  chat: [
+    [["web", "api", "req", "POST /chat"]],
+    [["api", "ai", "req", "prompt"]],
+    [["ai", "vec", "req", "search"]],
+    [["vec", "ai", "res"]],
+    [["ai", "api", "res"]],
+    [["api", "web", "res", "streaming…"]]
+  ],
+  feed: [
+    [["mobile", "api", "req", "GET /feed"]],
+    [["api", "cache", "req"]],
+    [["cache", "db", "req", "cache miss"]],
+    [["db", "cache", "res"]],
+    [["cache", "api", "res"]],
+    [["api", "mobile", "res", "200 · 31ms"]]
+  ],
+  upload: [
+    [["mobile", "api", "req", "upload"]],
+    [["api", "worker", "req", "enqueue"], ["api", "mobile", "res", "202"]],
+    [["worker", "files", "req", "resize"]],
+    [["files", "worker", "res"]],
+    [["worker", "rt", "evt", "done"]],
+    [["rt", "mobile", "evt", "push"]]
+  ],
+  admin: [
+    [["admin", "api", "req", "PATCH /plan"]],
+    [["api", "cache", "req", "invalidate"]],
+    [["cache", "db", "req", "write"]],
+    [["db", "cache", "res"]],
+    [["cache", "api", "res"]],
+    [["api", "admin", "res", "200"], ["api", "worker", "req", "broadcast"]],
+    [["worker", "rt", "evt"]],
+    [
+      ["rt", "web", "evt", "update"],
+      ["rt", "mobile", "evt"]
+    ]
+  ],
+  report: [
+    [["cron", "worker", "req", "09:00 report"]],
+    [["worker", "db", "req", "aggregate"]],
+    [["db", "worker", "res"]],
+    [["worker", "files", "req", "report.pdf"]],
+    [["worker", "rt", "evt"]],
+    [["rt", "admin", "evt", "report ready"]]
+  ],
+  agent: [
+    [["cron", "ai", "req", "agent run"]],
+    [["ai", "vec", "req", "recall"]],
+    [["vec", "ai", "res"]],
+    [["ai", "db", "req", "write summary"]],
+    [["db", "ai", "res"]]
+  ]
+};
+const STARTS: Partial<Record<NodeId, string[]>> = {
+  web: ["chat"],
+  mobile: ["feed", "upload"],
+  admin: ["admin"],
+  cron: ["report", "agent"]
+};
+const LOOP = ["chat", "report", "feed", "admin", "upload", "agent"];
 
 /** Adds a class for a while; overlapping calls keep it on until the last one ends. */
 function hold(el: HTMLElement, cls: string, ms: number) {
@@ -395,64 +527,70 @@ function hold(el: HTMLElement, cls: string, ms: number) {
     if (!k) el.classList.remove(cls);
   }, ms);
 }
+const EASE_IO = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const pad = (n: number) => String(n).padStart(4, "0");
 
 /**
- * A live sketch of a full-stack system. Clients send requests along curved wires to the backend,
- * which queries the database and answers. Click a client to send one yourself.
+ * A map of a whole product: clients, backend entry points, services and data, all running on infra.
+ * Sample flows (requests, background jobs, socket events) run through it; hover traces connections.
  */
 function System() {
   const root = useRef<HTMLDivElement>(null);
-  const svg = useRef<SVGSVGElement>(null);
-  const web = useRef<HTMLButtonElement>(null);
-  const mobile = useRef<HTMLButtonElement>(null);
-  const api = useRef<HTMLDivElement>(null);
-  const db = useRef<HTMLDivElement>(null);
-  const wWeb = useRef<SVGPathElement>(null);
-  const wMobile = useRef<SVGPathElement>(null);
-  const wDb = useRef<SVGPathElement>(null);
-  const [geo, setGeo] = useState({ w: 0, h: 0, web: "", mobile: "", db: "" });
-  const [served, setServed] = useState(0);
-  const poke = useRef<(c: Client) => void>(() => {});
+  const layer = useRef<SVGSVGElement>(null);
+  const nodes = useRef<Partial<Record<NodeId, HTMLElement>>>({});
+  const wires = useRef<Record<string, SVGPathElement | null>>({});
+  const [geo, setGeo] = useState<{ w: number; h: number; d: Record<string, string> }>({ w: 0, h: 0, d: {} });
+  const [focus, setFocus] = useState<NodeId | null>(null);
+  const [stats, setStats] = useState({ req: 0, jobs: 0, evt: 0 });
+  const start = useRef<(id: NodeId) => void>(() => {});
 
-  // Lay the wires between the nodes' edges, whichever way the layout flows.
+  // Route every wire between node edges, spreading the anchors so wires fan out instead of stacking.
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const box = (n: HTMLElement) => {
-      let x = 0,
-        y = 0,
-        e: HTMLElement | null = n;
-      while (e && e !== el) {
-        x += e.offsetLeft;
-        y += e.offsetTop;
-        e = e.offsetParent as HTMLElement | null;
-      }
-      const w = n.offsetWidth,
-        h = n.offsetHeight;
-      return { l: x, t: y, r: x + w, b: y + h, cx: x + w / 2, cy: y + h / 2 };
-    };
-    const curve = (x1: number, y1: number, x2: number, y2: number, horiz: boolean) => {
-      if (horiz) {
-        const m = (x1 + x2) / 2;
-        return `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`;
-      }
-      const m = (y1 + y2) / 2;
-      return `M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`;
-    };
     const measure = () => {
-      if (!web.current || !mobile.current || !api.current || !db.current) return;
-      const w = box(web.current),
-        m = box(mobile.current),
-        a = box(api.current),
-        d = box(db.current);
-      const horiz = a.l >= w.r;
-      setGeo({
-        w: el.offsetWidth,
-        h: el.offsetHeight,
-        web: horiz ? curve(w.r, w.cy, a.l, a.cy - 14, true) : curve(w.cx, w.b, a.cx - 24, a.t, false),
-        mobile: horiz ? curve(m.r, m.cy, a.l, a.cy + 14, true) : curve(m.cx, m.b, a.cx + 24, a.t, false),
-        db: horiz ? curve(a.r, a.cy, d.l, d.cy, true) : curve(a.cx, a.b, d.cx, d.t, false)
-      });
+      const n = nodes.current;
+      if (!n.web || !n.api) return;
+      const box = (id: NodeId) => {
+        const e = n[id]!;
+        return { l: e.offsetLeft, t: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight };
+      };
+      const W = box("web"),
+        A = box("api");
+      const horiz = A.l > W.l + W.w;
+      const sides: Record<string, string[]> = {};
+      for (const [a, b] of EDGES) {
+        (sides[`${a}:out`] ||= []).push(edgeKey(a, b));
+        (sides[`${b}:in`] ||= []).push(edgeKey(a, b));
+      }
+      const other = (k: string, self: string) => k.split("-").find((x) => x !== self) as NodeId;
+      for (const [s, list] of Object.entries(sides)) {
+        const self = s.split(":")[0];
+        list.sort((x, y) => SYS[other(x, self)].r - SYS[other(y, self)].r);
+      }
+      const anchor = (id: NodeId, dir: "out" | "in", k: string) => {
+        const list = sides[`${id}:${dir}`];
+        const off = (list.indexOf(k) - (list.length - 1) / 2) * (horiz ? 7 : 9);
+        const b = box(id);
+        return horiz
+          ? [dir === "out" ? b.l + b.w : b.l, b.t + b.h / 2 + off]
+          : [b.l + b.w / 2 + off, dir === "out" ? b.t + b.h : b.t];
+      };
+      const d: Record<string, string> = {};
+      for (const [a, b] of EDGES) {
+        const k = edgeKey(a, b);
+        const [x1, y1] = anchor(a, "out", k);
+        const [x2, y2] = anchor(b, "in", k);
+        if (horiz) {
+          const m = (x1 + x2) / 2;
+          d[k] = `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`;
+        } else {
+          const m = (y1 + y2) / 2;
+          d[k] = `M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`;
+        }
+      }
+      setGeo({ w: el.offsetWidth, h: el.offsetHeight, d });
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -460,28 +598,23 @@ function System() {
     return () => ro.disconnect();
   }, []);
 
-  useEffect(() => {
-    for (const p of [wWeb, wMobile, wDb]) p.current?.style.setProperty("--len", String(p.current.getTotalLength()));
-  }, [geo]);
-
-  // The request lifecycle, and the loop that drives it while the diagram is on screen.
+  // Flows, and the loop that keeps the system busy while it is on screen.
   useEffect(() => {
     const el = root.current,
-      layer = svg.current;
-    if (!el || !layer || reduced()) return;
+      svg = layer.current;
+    if (!el || !svg || reduced()) return;
 
-    const along = (path: SVGPathElement, ms: number, back: boolean, kind: "req" | "res") =>
+    const along = (path: SVGPathElement, ms: number, back: boolean, kind: Kind) =>
       new Promise<void>((done) => {
         const len = path.getTotalLength();
-        const tail = Math.min(70, len * 0.45);
+        const tail = Math.min(56, len * 0.45);
         const dot = document.createElement("i");
         dot.className = `packet ${kind}`;
         el.appendChild(dot);
         const trail = path.cloneNode() as SVGPathElement;
         trail.setAttribute("class", `trail ${kind}`);
-        trail.removeAttribute("style");
         trail.style.strokeDasharray = `${tail} ${len + tail}`;
-        layer.appendChild(trail);
+        svg.appendChild(trail);
         const t0 = performance.now();
         const tick = (now: number) => {
           const p = Math.min(1, (now - t0) / ms);
@@ -497,7 +630,7 @@ function System() {
         requestAnimationFrame(tick);
       });
 
-    const chip = (path: SVGPathElement, text: string, kind: "req" | "res") => {
+    const chip = (path: SVGPathElement, text: string, kind: Kind) => {
       const pt = path.getPointAtLength(path.getTotalLength() / 2);
       const c = document.createElement("span");
       c.className = `chip ${kind}`;
@@ -508,82 +641,79 @@ function System() {
       c.animate(
         [
           { opacity: 0, transform: "translate(-50%, -60%) scale(0.7)" },
-          { opacity: 1, transform: "translate(-50%, -150%) scale(1)", offset: 0.12 },
-          { opacity: 1, transform: "translate(-50%, -160%) scale(1)", offset: 0.85 },
-          { opacity: 0, transform: "translate(-50%, -200%) scale(0.95)" }
+          { opacity: 1, transform: "translate(-50%, -140%) scale(1)", offset: 0.12 },
+          { opacity: 1, transform: "translate(-50%, -150%) scale(1)", offset: 0.85 },
+          { opacity: 0, transform: "translate(-50%, -190%) scale(0.95)" }
         ],
-        { duration: 1700, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        { duration: 1500, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
       ).onfinish = () => c.remove();
     };
 
-    const ping = (n: HTMLElement) =>
-      n.animate(
-        [{ boxShadow: "0 0 0 0 rgba(255, 90, 31, 0.45)" }, { boxShadow: "0 0 0 10px rgba(255, 90, 31, 0)" }],
-        { duration: 600, easing: "ease-out" }
-      );
-
-    const refresh = (n: HTMLElement, kind: Client) =>
-      n.querySelectorAll<HTMLElement>(".vis i.l").forEach((l, k) =>
-        l.animate(
-          kind === "web"
-            ? [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }]
-            : [{ transform: "translateY(12px)", opacity: 0 }, { transform: "none", opacity: 1 }],
-          { duration: 650, delay: k * 90, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "backwards" }
-        )
-      );
-
-    const fire = async (who: Client) => {
-      const c = (who === "web" ? web : mobile).current,
-        p = (who === "web" ? wWeb : wMobile).current,
-        a = api.current,
-        d = db.current,
-        pd = wDb.current;
-      if (!c || !p || !a || !d || !pd) return;
-      c.querySelector(".vis")?.animate([{ scale: 1 }, { scale: 0.9 }, { scale: 1 }], { duration: 320, easing: "ease-out" });
-      hold(c, "sending", 600);
-      chip(p, who === "web" ? "POST /chat" : "GET /feed", "req");
-      await along(p, 800, false, "req");
-      ping(a);
-      hold(a, "busy", 1500);
-      await wait(180);
-      await along(pd, 460, false, "req");
-      ping(d);
-      hold(d, "busy", 800);
-      await wait(320);
-      await along(pd, 460, true, "res");
-      await wait(140);
-      chip(p, `200 · ${18 + Math.round(Math.random() * 36)}ms`, "res");
-      await along(p, 800, true, "res");
-      ping(c);
-      refresh(c, who);
-      setServed((n) => n + 1);
+    const ping = (n: HTMLElement, kind: Kind) => {
+      const rgb = kind === "res" ? "242, 242, 242" : kind === "evt" ? "255, 179, 138" : "255, 90, 31";
+      n.animate([{ boxShadow: `0 0 0 0 rgba(${rgb}, 0.45)` }, { boxShadow: `0 0 0 9px rgba(${rgb}, 0)` }], {
+        duration: 600,
+        easing: "ease-out"
+      });
     };
 
+    const hop = async ([a, b, kind, label]: Hop) => {
+      const fwd = SYS[a].c < SYS[b].c;
+      const path = wires.current[fwd ? edgeKey(a, b) : edgeKey(b, a)];
+      if (!path) return;
+      if (label) chip(path, label, kind);
+      await along(path, Math.min(900, 360 + path.getTotalLength() * 1.5), !fwd, kind);
+      const n = nodes.current[b];
+      if (n) {
+        ping(n, kind);
+        hold(n, "busy", 650);
+      }
+      setStats((s) => ({
+        req: s.req + (kind === "req" && SYS[a].c === 0 ? 1 : 0),
+        jobs: s.jobs + (b === "worker" && kind === "req" ? 1 : 0),
+        evt: s.evt + (a === "rt" ? 1 : 0)
+      }));
+    };
+
+    const play = async (name: string) => {
+      const first = FLOWS[name][0][0][0];
+      const n = nodes.current[first];
+      if (n) {
+        hold(n, "busy", 500);
+        n.animate([{ scale: 1 }, { scale: 0.96 }, { scale: 1 }], { duration: 300, easing: "ease-out" });
+      }
+      for (const step of FLOWS[name]) {
+        await Promise.all(step.map(hop));
+        await wait(80);
+      }
+    };
+
+    const turns: Record<string, number> = {};
     let timer = 0,
       visible = false,
-      next: Client = "web";
+      i = 0;
     const schedule = (ms: number) => {
       clearTimeout(timer);
       timer = window.setTimeout(() => {
-        if (visible && !document.hidden) {
-          fire(next);
-          next = next === "web" ? "mobile" : "web";
-        }
-        schedule(3600);
+        if (visible && !document.hidden) play(LOOP[i++ % LOOP.length]);
+        schedule(2600);
       }, ms);
     };
-    poke.current = (who) => {
-      fire(who);
-      next = who === "web" ? "mobile" : "web";
-      schedule(4200);
+    start.current = (id) => {
+      const list = STARTS[id];
+      if (!list) return;
+      const k = turns[id] ?? 0;
+      turns[id] = k + 1;
+      play(list[k % list.length]);
+      schedule(3200);
     };
     const io = new IntersectionObserver(
       ([e]) => {
         visible = e.isIntersecting;
-        if (visible) schedule(1400);
+        if (visible) schedule(1200);
         else clearTimeout(timer);
       },
-      { threshold: 0.35 }
+      { threshold: 0.3 }
     );
     io.observe(el);
     return () => {
@@ -592,54 +722,97 @@ function System() {
     };
   }, []);
 
-  const client = (who: Client, ref: typeof web, kind: string, title: string, sub: string, n: number) => (
-    <button
-      ref={ref}
-      type="button"
-      className="node client"
-      onMouseMove={spotlight}
-      onClick={() => poke.current(who)}
-      data-cursor="send"
-      aria-label={`${title}: send a request`}
-      style={{ "--n": n } as CSSProperties}
-    >
-      <Vis kind={kind} />
-      <h3>{title}</h3>
-      <p>{sub}</p>
-    </button>
-  );
+  const lit = (id: NodeId) => focus !== null && (focus === id || NEIGHBORS[focus].has(id));
+  const hover = (id: NodeId | null) => (e: { pointerType: string }) => {
+    if (e.pointerType === "mouse") setFocus(id);
+  };
 
   return (
-    <figure className="system-wrap">
-      <div className="system" ref={root}>
-        <div className="clients">
-          {client("web", web, "browser", "Frontend", "Web", 0)}
-          {client("mobile", mobile, "phone", "Mobile", "iOS · Android", 1)}
-        </div>
-        <span className="gap" />
-        <div className="infra">
-          <span className="infra-label">
-            <span className="pulse" /> Infra
-          </span>
-          <div className="node" ref={api} onMouseMove={spotlight} style={{ "--n": 2 } as CSSProperties}>
-            <Vis kind="server" />
-            <h3>Backend</h3>
-            <p>APIs</p>
+    <figure className="sys-wrap">
+      <div className={`sys${focus ? " focusing" : ""}`} ref={root}>
+        {COLS.map(([t, d], c) => (
+          <div className="sys-col" key={t} style={{ "--c": c } as CSSProperties}>
+            <span className="sys-col-t">
+              <em>0{c + 1}</em> {t}
+            </span>
+            <span className="sys-col-d">{d}</span>
           </div>
-          <span className="gap" />
-          <div className="node" ref={db} onMouseMove={spotlight} style={{ "--n": 3 } as CSSProperties}>
-            <Vis kind="db" />
-            <h3>Database</h3>
-            <p>Data</p>
+        ))}
+        {IDS.map((id) => {
+          const n = SYS[id];
+          const flows = STARTS[id];
+          const props = {
+            className: `snode${lit(id) ? " lit" : ""}${flows ? " can" : ""}`,
+            style: { "--c": n.c, "--r": n.r } as CSSProperties,
+            onPointerEnter: hover(id),
+            onPointerLeave: hover(null),
+            onFocus: () => setFocus(id),
+            onBlur: () => setFocus(null)
+          };
+          const inner = (
+            <>
+              <Icon name={`s-${id}`} />
+              <span className="snode-txt">
+                <b>{n.title}</b>
+                <small>{n.sub}</small>
+              </span>
+              <i className="led" aria-hidden="true" />
+            </>
+          );
+          return flows ? (
+            <button
+              key={id}
+              type="button"
+              {...props}
+              ref={(e) => void (nodes.current[id] = e ?? undefined)}
+              onClick={() => start.current(id)}
+              data-cursor={id === "cron" ? "run" : "send"}
+              aria-label={`${n.title}, ${n.sub}: run a sample flow`}
+            >
+              {inner}
+            </button>
+          ) : (
+            <div key={id} {...props} ref={(e) => void (nodes.current[id] = e ?? undefined)}>
+              {inner}
+            </div>
+          );
+        })}
+        <div className="sys-infra">
+          <div className="infra-head">
+            <span className="pulse" aria-hidden="true" />
+            <b>Infra</b>
+            <span>Where the backend, services and data run</span>
           </div>
-          <span className="served" aria-hidden="true">
-            served <b key={served}>{String(served).padStart(4, "0")}</b>
-          </span>
+          <ul className="infra-tags">
+            {["Cloud", "Containers", "CI/CD", "Monitoring"].map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+          <div className="infra-stats" aria-hidden="true">
+            <span>
+              requests <b key={`r${stats.req}`}>{pad(stats.req)}</b>
+            </span>
+            <span>
+              jobs <b key={`j${stats.jobs}`}>{pad(stats.jobs)}</b>
+            </span>
+            <span>
+              events <b key={`e${stats.evt}`}>{pad(stats.evt)}</b>
+            </span>
+          </div>
         </div>
-        <svg ref={svg} className="wires" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w || 1} ${geo.h || 1}`} aria-hidden="true">
-          <path ref={wWeb} className="wire" d={geo.web} style={{ "--i": 0 } as CSSProperties} />
-          <path ref={wMobile} className="wire" d={geo.mobile} style={{ "--i": 1 } as CSSProperties} />
-          <path ref={wDb} className="wire" d={geo.db} style={{ "--i": 2 } as CSSProperties} />
+        <svg ref={layer} className="wires" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w || 1} ${geo.h || 1}`} aria-hidden="true">
+          {EDGES.map(([a, b, socket]) => {
+            const k = edgeKey(a, b);
+            const on = focus !== null && (a === focus || b === focus);
+            return (
+              <path
+                key={k}
+                ref={(e) => void (wires.current[k] = e)}
+                className={`wire${socket ? " socket" : ""}${on ? " lit" : ""}`}
+                d={geo.d[k] ?? ""}
+              />
+            );
+          })}
         </svg>
       </div>
       <figcaption className="sys-hint">
@@ -649,7 +822,10 @@ function System() {
         <span>
           <i className="key res" /> response
         </span>
-        <span className="try">Tap a client to send one.</span>
+        <span>
+          <i className="key evt" /> event
+        </span>
+        <span className="try">Tap a client or Automation to run a flow. Hover to trace connections.</span>
       </figcaption>
     </figure>
   );
