@@ -950,11 +950,6 @@ export default function App() {
 
         <section id="skills" className="wrap section">
           <Reveal>
-            <p className="kicker">
-              <Scramble text="Skills" />
-            </p>
-          </Reveal>
-          <Reveal>
             <div className="skill ai" onMouseMove={spotlight}>
               <div className="skill-head">
                 <Icon name="ai" />
