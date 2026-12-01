@@ -219,7 +219,7 @@ export default function App() {
 
       <footer className="wrap footer">
         <span>© {new Date().getFullYear()} YK</span>
-        <span>Seoul</span>
+        <span>AI Software Engineer</span>
       </footer>
     </>
   );

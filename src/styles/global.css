@@ -499,10 +499,30 @@ main {
 }
 @media (max-width: 600px) {
   .wrap {
-    padding: 0 16px;
+    padding-left: max(24px, env(safe-area-inset-left));
+    padding-right: max(24px, env(safe-area-inset-right));
+  }
+  .nav {
+    padding-top: env(safe-area-inset-top);
+  }
+  .nav-inner {
+    height: 72px;
+  }
+  .hero {
+    padding-top: 56px;
   }
   .section {
-    padding-top: 72px;
+    padding-top: 80px;
+  }
+  .contact {
+    padding-bottom: 96px;
+  }
+  .links {
+    margin-top: 32px;
+  }
+  .footer {
+    padding-top: 28px;
+    padding-bottom: max(40px, calc(24px + env(safe-area-inset-bottom)));
   }
   .pillar h2 {
     margin-top: 16px;
