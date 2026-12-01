@@ -11,7 +11,7 @@ const PILLARS = [
 ];
 
 const SKILLS: [string, string[]][] = [
-  ["AI & LLM", ["Chatbots & assistants", "AI agents", "Search over your data (RAG)", "Claude / OpenAI APIs", "Live typing responses", "MCP"]],
+  ["AI & LLM", ["Chatbots", "Automation", "AI agents", "Smart search (RAG)", "Tool connections (MCP)", "Claude / OpenAI APIs", "Live streaming replies"]],
   ["Frontend", ["TypeScript", "React", "Next.js", "Vue", "Three.js"]],
   ["Mobile", ["Swift", "Kotlin", "React Native", "Flutter"]],
   ["Backend", ["Node.js", "GraphQL", "PostgreSQL", "Firebase"]],
