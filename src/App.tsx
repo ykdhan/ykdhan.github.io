@@ -34,62 +34,6 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M18 15v5M15.5 17.5h5" />
     </>
   ),
-  "s-web": (
-    <>
-      <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
-      <path d="M3 9h18" />
-      <path d="M6 6.8h.01M8.3 6.8h.01" />
-    </>
-  ),
-  "s-mobile": (
-    <>
-      <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
-      <path d="M10.5 18.5h3" />
-    </>
-  ),
-  "s-admin": (
-    <>
-      <rect x="3" y="3.5" width="18" height="13" rx="2" />
-      <path d="M7.5 13v-2.5M11 13V8M14.5 13v-4M9 20.5h6M12 16.5v4" />
-    </>
-  ),
-  "s-api": <path d="M8 7l-4.5 5L8 17M16 7l4.5 5-4.5 5M13.5 4.5l-3 15" />,
-  "s-rt": (
-    <>
-      <circle cx="12" cy="12" r="1.6" />
-      <path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" />
-    </>
-  ),
-  "s-cron": (
-    <>
-      <circle cx="12" cy="13" r="7.5" />
-      <path d="M12 9v4l2.5 2M9.5 2.5h5" />
-    </>
-  ),
-  "s-ai": (
-    <>
-      <path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z" />
-      <path d="M18 15v5M15.5 17.5h5" />
-    </>
-  ),
-  "s-cache": <path d="M13 2.5L5 13.5h6.5L10.5 21.5l8.5-11.5h-6.5z" />,
-  "s-worker": <path d="M3.5 6.5h10M3.5 12h10M3.5 17.5h10M17 8.5l3.5 3.5-3.5 3.5" />,
-  "s-vec": (
-    <>
-      <path d="M6 7l11-1.5M6 7l6 10.5M17 5.5l-5 12M17 5.5l2 10M12 17.5l7-2" />
-      <circle cx="6" cy="7" r="1.8" />
-      <circle cx="17" cy="5.5" r="1.8" />
-      <circle cx="12" cy="17.5" r="1.8" />
-      <circle cx="19" cy="15.5" r="1.8" />
-    </>
-  ),
-  "s-db": (
-    <>
-      <ellipse cx="12" cy="6" rx="7" ry="2.8" />
-      <path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" />
-    </>
-  ),
-  "s-files": <path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5L12 12l8.5-4.5M12 12v9" />,
   ai: (
     <>
       <rect x="6.5" y="6.5" width="11" height="11" rx="2.5" />
@@ -401,8 +345,7 @@ function untilt(e: MouseEvent<HTMLElement>) {
 /* ---------- full-stack system map ---------- */
 
 type NodeId = "web" | "mobile" | "admin" | "api" | "rt" | "cron" | "ai" | "cache" | "worker" | "vec" | "db" | "files";
-type Kind = "req" | "res" | "evt";
-type Hop = [NodeId, NodeId, Kind, string?];
+type Hop = [NodeId, NodeId];
 
 const COLS: [string, string][] = [
   ["Clients", "What people use"],
@@ -453,60 +396,22 @@ const NEIGHBORS = IDS.reduce(
   {} as Record<NodeId, Set<NodeId>>
 );
 
-/** Each flow is a list of steps; hops inside a step run at the same time. */
+/** Each flow is a list of steps; hops inside a step run together. */
 const FLOWS: Record<string, Hop[][]> = {
-  chat: [
-    [["web", "api", "req", "POST /chat"]],
-    [["api", "ai", "req", "prompt"]],
-    [["ai", "vec", "req", "search"]],
-    [["vec", "ai", "res"]],
-    [["ai", "api", "res"]],
-    [["api", "web", "res", "streaming…"]]
-  ],
-  feed: [
-    [["mobile", "api", "req", "GET /feed"]],
-    [["api", "cache", "req"]],
-    [["cache", "db", "req", "cache miss"]],
-    [["db", "cache", "res"]],
-    [["cache", "api", "res"]],
-    [["api", "mobile", "res", "200 · 31ms"]]
-  ],
-  upload: [
-    [["mobile", "api", "req", "upload"]],
-    [["api", "worker", "req", "enqueue"], ["api", "mobile", "res", "202"]],
-    [["worker", "files", "req", "resize"]],
-    [["files", "worker", "res"]],
-    [["worker", "rt", "evt", "done"]],
-    [["rt", "mobile", "evt", "push"]]
-  ],
+  chat: [[["web", "api"]], [["api", "ai"]], [["ai", "vec"]]],
+  feed: [[["mobile", "api"]], [["api", "cache"]], [["cache", "db"]]],
+  upload: [[["mobile", "api"]], [["api", "worker"]], [["worker", "files"]]],
   admin: [
-    [["admin", "api", "req", "PATCH /plan"]],
-    [["api", "cache", "req", "invalidate"]],
-    [["cache", "db", "req", "write"]],
-    [["db", "cache", "res"]],
-    [["cache", "api", "res"]],
-    [["api", "admin", "res", "200"], ["api", "worker", "req", "broadcast"]],
-    [["worker", "rt", "evt"]],
+    [["admin", "api"]],
+    [["api", "worker"]],
+    [["worker", "rt"]],
     [
-      ["rt", "web", "evt", "update"],
-      ["rt", "mobile", "evt"]
+      ["rt", "web"],
+      ["rt", "mobile"]
     ]
   ],
-  report: [
-    [["cron", "worker", "req", "09:00 report"]],
-    [["worker", "db", "req", "aggregate"]],
-    [["db", "worker", "res"]],
-    [["worker", "files", "req", "report.pdf"]],
-    [["worker", "rt", "evt"]],
-    [["rt", "admin", "evt", "report ready"]]
-  ],
-  agent: [
-    [["cron", "ai", "req", "agent run"]],
-    [["ai", "vec", "req", "recall"]],
-    [["vec", "ai", "res"]],
-    [["ai", "db", "req", "write summary"]],
-    [["db", "ai", "res"]]
-  ]
+  report: [[["cron", "worker"]], [["worker", "db"]]],
+  agent: [[["cron", "ai"]], [["ai", "vec"]], [["ai", "db"]]]
 };
 const STARTS: Partial<Record<NodeId, string[]>> = {
   web: ["chat"],
@@ -516,24 +421,273 @@ const STARTS: Partial<Record<NodeId, string[]>> = {
 };
 const LOOP = ["chat", "report", "feed", "admin", "upload", "agent"];
 
+const k = (n: number) => ({ "--k": n }) as CSSProperties;
+
+/** A tiny live illustration of what each part does. */
+const VIZ: Record<NodeId, ReactNode> = {
+  web: (
+    <>
+      <rect className="g" x="14" y="4" width="92" height="40" rx="5" />
+      <path className="g" d="M14 12h92" />
+      <circle className="f" cx="20" cy="8" r="1.3" />
+      <circle className="f" cx="25" cy="8" r="1.3" />
+      <circle className="f" cx="30" cy="8" r="1.3" />
+      <rect className="f ln" x="22" y="18" width="50" height="4" rx="2" style={k(0)} />
+      <rect className="f ln" x="22" y="26" width="36" height="4" rx="2" style={k(1)} />
+      <rect className="f ln" x="22" y="34" width="44" height="4" rx="2" style={k(2)} />
+      <rect className="a ln" x="80" y="18" width="18" height="20" rx="3" style={k(3)} />
+    </>
+  ),
+  mobile: (
+    <>
+      <defs>
+        <clipPath id="viz-phone">
+          <rect x="49" y="8" width="22" height="34" rx="2" />
+        </clipPath>
+      </defs>
+      <rect className="g" x="45" y="2" width="30" height="44" rx="6" />
+      <rect className="a" x="56" y="4.5" width="8" height="1.6" rx="0.8" />
+      <g clipPath="url(#viz-phone)">
+        <g className="feed">
+          {[8, 20, 32, 44].map((y) => (
+            <rect key={y} className="f" x="49" y={y} width="22" height="9" rx="2" />
+          ))}
+        </g>
+      </g>
+    </>
+  ),
+  admin: (
+    <>
+      <rect className="g" x="14" y="4" width="92" height="40" rx="5" />
+      {[0.5, 0.8, 0.35, 0.65, 0.45, 0.9].map((lo, i) => (
+        <rect
+          key={i}
+          className={`${i === 5 ? "a" : "f"} bar`}
+          x={26 + i * 12}
+          y="12"
+          width="6"
+          height="26"
+          rx="1.5"
+          style={{ "--k": i, "--lo": lo } as CSSProperties}
+        />
+      ))}
+    </>
+  ),
+  api: (
+    <>
+      <rect className="hl route" x="12" y="6" width="96" height="11" rx="3" />
+      {[
+        ["GET", 14],
+        ["POST", 26],
+        ["PATCH", 38]
+      ].map(([m, y]) => (
+        <g key={m}>
+          <text className="t" x="18" y={y}>
+            {m}
+          </text>
+          <rect className="f" x="46" y={Number(y) - 4.5} width={m === "POST" ? 40 : 52} height="3.5" rx="1.75" />
+        </g>
+      ))}
+    </>
+  ),
+  rt: (
+    <>
+      {[
+        [20, 10],
+        [100, 10],
+        [20, 38],
+        [100, 38]
+      ].map(([x, y]) => (
+        <g key={`${x}${y}`}>
+          <path className="g dash" d={`M60 24L${x} ${y}`} />
+          <circle className="f" cx={x} cy={y} r="2.6" />
+        </g>
+      ))}
+      {[0, 1, 2].map((i) => (
+        <circle key={i} className="as ring" cx="60" cy="24" r="16" style={k(i)} />
+      ))}
+      <circle className="a" cx="60" cy="24" r="3.2" />
+    </>
+  ),
+  cron: (
+    <>
+      <circle className="g" cx="30" cy="24" r="15" />
+      <path className="g" d="M30 11v2M30 35v2M17 24h2M41 24h2" />
+      <path className="as hand" d="M30 24V14" />
+      <circle className="a" cx="30" cy="24" r="1.8" />
+      <path className="g" d="M56 24h50" />
+      {[0, 1, 2, 3].map((i) => (
+        <circle key={i} className="f tick" cx={60 + i * 14} cy="24" r="3" style={k(i)} />
+      ))}
+    </>
+  ),
+  ai: (
+    <>
+      <path className="a spark" d="M16 15l2 5.5 5.5 2-5.5 2L16 30l-2-5.5L8.5 22.5l5.5-2z" />
+      {[
+        [30, 14, 10],
+        [43, 14, 16],
+        [62, 14, 8],
+        [73, 14, 14],
+        [90, 14, 12],
+        [30, 27, 14],
+        [47, 27, 8],
+        [58, 27, 18],
+        [79, 27, 10]
+      ].map(([x, y, w], i) => (
+        <rect key={i} className="f tok" x={x} y={y} width={w} height="7" rx="2" style={k(i)} />
+      ))}
+      <rect className="a cursor" x="92" y="27" width="2.5" height="7" rx="1" />
+    </>
+  ),
+  cache: (
+    <>
+      {Array.from({ length: 18 }, (_, i) => {
+        const hot = [2, 5, 9, 12, 15, 7].indexOf(i);
+        return (
+          <rect
+            key={i}
+            className={`f${hot >= 0 ? " hit" : ""}`}
+            x={13 + (i % 9) * 11}
+            y={i < 9 ? 13 : 26}
+            width="8"
+            height="8"
+            rx="2"
+            style={k(hot)}
+          />
+        );
+      })}
+    </>
+  ),
+  worker: (
+    <>
+      <defs>
+        <clipPath id="viz-queue">
+          <rect x="8" y="10" width="70" height="28" />
+        </clipPath>
+      </defs>
+      <path className="g" d="M10 33h68" />
+      <g clipPath="url(#viz-queue)">
+        <g className="queue">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <rect key={i} className="f" x={-6 + i * 16} y="18" width="12" height="12" rx="2.5" />
+          ))}
+        </g>
+      </g>
+      <circle className="as gear" cx="94" cy="24" r="12" />
+      <circle className="a" cx="94" cy="24" r="4" />
+    </>
+  ),
+  vec: (
+    <>
+      {[
+        [16, 12],
+        [28, 36],
+        [42, 20],
+        [52, 40],
+        [86, 8],
+        [104, 26],
+        [98, 42],
+        [22, 24]
+      ].map(([x, y]) => (
+        <circle key={`${x}${y}`} className="f" cx={x} cy={y} r="2.2" />
+      ))}
+      {[
+        [58, 30],
+        [74, 12],
+        [82, 32]
+      ].map(([x, y], i) => (
+        <g key={i}>
+          <path className="as nn" d={`M68 23L${x} ${y}`} style={k(i)} />
+          <circle className="f near" cx={x} cy={y} r="2.4" style={k(i)} />
+        </g>
+      ))}
+      <circle className="as ring q" cx="68" cy="23" r="8" />
+      <circle className="a" cx="68" cy="23" r="3" />
+    </>
+  ),
+  db: (
+    <>
+      <rect className="g" x="14" y="4" width="92" height="40" rx="4" />
+      <rect className="f" x="14.6" y="4.6" width="90.8" height="8" rx="3.5" />
+      <path className="g" d="M14 22h92M14 33h92M44 13v31M76 13v31" />
+      <rect className="hl row" x="15" y="13.5" width="90" height="8" rx="1" />
+      {[17, 28, 39].map((y) =>
+        [20, 50, 82].map((x, j) => <rect key={`${x}${y}`} className="f" x={x} y={y - 1.5} width={j === 1 ? 18 : 14} height="3" rx="1.5" />)
+      )}
+    </>
+  ),
+  files: (
+    <>
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i}>
+          <rect className="g" x={12 + i * 25} y="13" width="20" height="22" rx="3" />
+          {i === 2 ? (
+            <rect className="a up" x={13 + i * 25} y="14" width="18" height="20" rx="2" />
+          ) : (
+            <path className="f" d={`M${15 + i * 25} 31l4-6 3 4 2-2 4 4z`} />
+          )}
+        </g>
+      ))}
+    </>
+  )
+};
+
+const INFRA: [string, ReactNode][] = [
+  [
+    "Cloud",
+    <path className="g float" d="M18 24h28a7 7 0 0 0 0-14 10 10 0 0 0-19-2 7 7 0 0 0-9 16z" />
+  ],
+  [
+    "Containers",
+    <>
+      <rect className="g" x="20" y="18" width="24" height="7" rx="1.5" />
+      <rect className="g" x="20" y="10" width="24" height="7" rx="1.5" />
+      <rect className="g drop" x="20" y="2" width="24" height="7" rx="1.5" />
+    </>
+  ],
+  [
+    "CI/CD",
+    <>
+      <path className="g" d="M10 15h44" />
+      <path className="as pipe" d="M10 15h44" />
+      {[10, 25, 40, 54].map((x, i) => (
+        <circle key={x} className="f stage" cx={x} cy="15" r="3" style={k(i)} />
+      ))}
+    </>
+  ],
+  [
+    "Monitoring",
+    <>
+      <defs>
+        <clipPath id="viz-mon">
+          <rect x="6" y="2" width="52" height="26" />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#viz-mon)">
+        <path className="g spark-line" d="M0 18l6-3 6 5 6-9 6 6 6-4 6 7 6-10 6 6 6-2 6 5 6-3 6 5 6-9 6 6 6-4 6 7 6-10 6 6" />
+      </g>
+    </>
+  ]
+];
+
 /** Adds a class for a while; overlapping calls keep it on until the last one ends. */
 function hold(el: HTMLElement, cls: string, ms: number) {
   const n = Number(el.dataset[cls] ?? 0) + 1;
   el.dataset[cls] = String(n);
   el.classList.add(cls);
   setTimeout(() => {
-    const k = Number(el.dataset[cls]) - 1;
-    el.dataset[cls] = String(k);
-    if (!k) el.classList.remove(cls);
+    const left = Number(el.dataset[cls]) - 1;
+    el.dataset[cls] = String(left);
+    if (!left) el.classList.remove(cls);
   }, ms);
 }
 const EASE_IO = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const pad = (n: number) => String(n).padStart(4, "0");
 
 /**
- * A map of a whole product: clients, backend entry points, services and data, all running on infra.
- * Sample flows (requests, background jobs, socket events) run through it; hover traces connections.
+ * A map of a whole product: clients, backend, services and data, on top of infra.
+ * One flow at a time pulses through it; each part's illustration lights up as work reaches it.
  */
 function System() {
   const root = useRef<HTMLDivElement>(null);
@@ -542,10 +696,9 @@ function System() {
   const wires = useRef<Record<string, SVGPathElement | null>>({});
   const [geo, setGeo] = useState<{ w: number; h: number; d: Record<string, string> }>({ w: 0, h: 0, d: {} });
   const [focus, setFocus] = useState<NodeId | null>(null);
-  const [stats, setStats] = useState({ req: 0, jobs: 0, evt: 0 });
   const start = useRef<(id: NodeId) => void>(() => {});
 
-  // Route every wire between node edges, spreading the anchors so wires fan out instead of stacking.
+  // Route every wire between node edges, spreading anchors so wires fan out instead of stacking.
   useEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -564,14 +717,14 @@ function System() {
         (sides[`${a}:out`] ||= []).push(edgeKey(a, b));
         (sides[`${b}:in`] ||= []).push(edgeKey(a, b));
       }
-      const other = (k: string, self: string) => k.split("-").find((x) => x !== self) as NodeId;
+      const other = (key: string, self: string) => key.split("-").find((x) => x !== self) as NodeId;
       for (const [s, list] of Object.entries(sides)) {
         const self = s.split(":")[0];
         list.sort((x, y) => SYS[other(x, self)].r - SYS[other(y, self)].r);
       }
-      const anchor = (id: NodeId, dir: "out" | "in", k: string) => {
+      const anchor = (id: NodeId, dir: "out" | "in", key: string) => {
         const list = sides[`${id}:${dir}`];
-        const off = (list.indexOf(k) - (list.length - 1) / 2) * (horiz ? 7 : 9);
+        const off = (list.indexOf(key) - (list.length - 1) / 2) * (horiz ? 8 : 9);
         const b = box(id);
         return horiz
           ? [dir === "out" ? b.l + b.w : b.l, b.t + b.h / 2 + off]
@@ -579,15 +732,15 @@ function System() {
       };
       const d: Record<string, string> = {};
       for (const [a, b] of EDGES) {
-        const k = edgeKey(a, b);
-        const [x1, y1] = anchor(a, "out", k);
-        const [x2, y2] = anchor(b, "in", k);
+        const key = edgeKey(a, b);
+        const [x1, y1] = anchor(a, "out", key);
+        const [x2, y2] = anchor(b, "in", key);
         if (horiz) {
           const m = (x1 + x2) / 2;
-          d[k] = `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`;
+          d[key] = `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`;
         } else {
           const m = (y1 + y2) / 2;
-          d[k] = `M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`;
+          d[key] = `M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`;
         }
       }
       setGeo({ w: el.offsetWidth, h: el.offsetHeight, d });
@@ -598,23 +751,24 @@ function System() {
     return () => ro.disconnect();
   }, []);
 
-  // Flows, and the loop that keeps the system busy while it is on screen.
+  // One flow at a time, while the map is on screen.
   useEffect(() => {
     const el = root.current,
       svg = layer.current;
     if (!el || !svg || reduced()) return;
 
-    const along = (path: SVGPathElement, ms: number, back: boolean, kind: Kind) =>
+    const along = (path: SVGPathElement, ms: number, back: boolean) =>
       new Promise<void>((done) => {
         const len = path.getTotalLength();
-        const tail = Math.min(56, len * 0.45);
+        const tail = Math.min(48, len * 0.4);
         const dot = document.createElement("i");
-        dot.className = `packet ${kind}`;
+        dot.className = "packet";
         el.appendChild(dot);
         const trail = path.cloneNode() as SVGPathElement;
-        trail.setAttribute("class", `trail ${kind}`);
+        trail.setAttribute("class", "trail");
         trail.style.strokeDasharray = `${tail} ${len + tail}`;
         svg.appendChild(trail);
+        path.classList.add("hot");
         const t0 = performance.now();
         const tick = (now: number) => {
           const p = Math.min(1, (now - t0) / ms);
@@ -625,67 +779,31 @@ function System() {
           if (p < 1) return void requestAnimationFrame(tick);
           dot.remove();
           trail.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = () => trail.remove();
+          setTimeout(() => path.classList.remove("hot"), 500);
           done();
         };
         requestAnimationFrame(tick);
       });
 
-    const chip = (path: SVGPathElement, text: string, kind: Kind) => {
-      const pt = path.getPointAtLength(path.getTotalLength() / 2);
-      const c = document.createElement("span");
-      c.className = `chip ${kind}`;
-      c.textContent = text;
-      c.style.left = `${pt.x}px`;
-      c.style.top = `${pt.y}px`;
-      el.appendChild(c);
-      c.animate(
-        [
-          { opacity: 0, transform: "translate(-50%, -60%) scale(0.7)" },
-          { opacity: 1, transform: "translate(-50%, -140%) scale(1)", offset: 0.12 },
-          { opacity: 1, transform: "translate(-50%, -150%) scale(1)", offset: 0.85 },
-          { opacity: 0, transform: "translate(-50%, -190%) scale(0.95)" }
-        ],
-        { duration: 1500, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-      ).onfinish = () => c.remove();
-    };
-
-    const ping = (n: HTMLElement, kind: Kind) => {
-      const rgb = kind === "res" ? "242, 242, 242" : kind === "evt" ? "255, 179, 138" : "255, 90, 31";
-      n.animate([{ boxShadow: `0 0 0 0 rgba(${rgb}, 0.45)` }, { boxShadow: `0 0 0 9px rgba(${rgb}, 0)` }], {
-        duration: 600,
-        easing: "ease-out"
-      });
-    };
-
-    const hop = async ([a, b, kind, label]: Hop) => {
+    const hop = async ([a, b]: Hop) => {
       const fwd = SYS[a].c < SYS[b].c;
       const path = wires.current[fwd ? edgeKey(a, b) : edgeKey(b, a)];
       if (!path) return;
-      if (label) chip(path, label, kind);
-      await along(path, Math.min(900, 360 + path.getTotalLength() * 1.5), !fwd, kind);
+      await along(path, Math.min(820, 380 + path.getTotalLength() * 1.3), !fwd);
       const n = nodes.current[b];
-      if (n) {
-        ping(n, kind);
-        hold(n, "busy", 650);
-      }
-      setStats((s) => ({
-        req: s.req + (kind === "req" && SYS[a].c === 0 ? 1 : 0),
-        jobs: s.jobs + (b === "worker" && kind === "req" ? 1 : 0),
-        evt: s.evt + (a === "rt" ? 1 : 0)
-      }));
+      if (n) hold(n, "busy", 1300);
     };
 
+    let running = 0;
     const play = async (name: string) => {
-      const first = FLOWS[name][0][0][0];
-      const n = nodes.current[first];
-      if (n) {
-        hold(n, "busy", 500);
-        n.animate([{ scale: 1 }, { scale: 0.96 }, { scale: 1 }], { duration: 300, easing: "ease-out" });
-      }
+      running++;
+      const first = nodes.current[FLOWS[name][0][0][0]];
+      if (first) hold(first, "busy", 900);
       for (const step of FLOWS[name]) {
         await Promise.all(step.map(hop));
-        await wait(80);
+        await wait(140);
       }
+      running--;
     };
 
     const turns: Record<string, number> = {};
@@ -695,22 +813,23 @@ function System() {
     const schedule = (ms: number) => {
       clearTimeout(timer);
       timer = window.setTimeout(() => {
-        if (visible && !document.hidden) play(LOOP[i++ % LOOP.length]);
-        schedule(2600);
+        if (visible && !document.hidden && running === 0) {
+          play(LOOP[i++ % LOOP.length]).then(() => schedule(1300));
+        } else schedule(500);
       }, ms);
     };
     start.current = (id) => {
       const list = STARTS[id];
-      if (!list) return;
-      const k = turns[id] ?? 0;
-      turns[id] = k + 1;
-      play(list[k % list.length]);
-      schedule(3200);
+      if (!list || running) return;
+      const t = turns[id] ?? 0;
+      turns[id] = t + 1;
+      clearTimeout(timer);
+      play(list[t % list.length]).then(() => schedule(1600));
     };
     const io = new IntersectionObserver(
       ([e]) => {
         visible = e.isIntersecting;
-        if (visible) schedule(1200);
+        if (visible) schedule(1100);
         else clearTimeout(timer);
       },
       { threshold: 0.3 }
@@ -751,12 +870,15 @@ function System() {
           };
           const inner = (
             <>
-              <Icon name={`s-${id}`} />
+              <span className={`viz viz-${id}`} aria-hidden="true">
+                <svg viewBox="0 0 120 48" preserveAspectRatio="xMidYMid meet">
+                  {VIZ[id]}
+                </svg>
+              </span>
               <span className="snode-txt">
                 <b>{n.title}</b>
                 <small>{n.sub}</small>
               </span>
-              <i className="led" aria-hidden="true" />
             </>
           );
           return flows ? (
@@ -777,39 +899,32 @@ function System() {
             </div>
           );
         })}
-        <div className="sys-infra">
-          <div className="infra-head">
-            <span className="pulse" aria-hidden="true" />
-            <b>Infra</b>
-            <span>Where the backend, services and data run</span>
-          </div>
-          <ul className="infra-tags">
-            {["Cloud", "Containers", "CI/CD", "Monitoring"].map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-          <div className="infra-stats" aria-hidden="true">
-            <span>
-              requests <b key={`r${stats.req}`}>{pad(stats.req)}</b>
-            </span>
-            <span>
-              jobs <b key={`j${stats.jobs}`}>{pad(stats.jobs)}</b>
-            </span>
-            <span>
-              events <b key={`e${stats.evt}`}>{pad(stats.evt)}</b>
-            </span>
-          </div>
+        <div className="sys-col sys-floor-label">
+          <span className="sys-col-t">
+            <em>05</em> Infra
+          </span>
+          <span className="sys-col-d">What it all runs on</span>
         </div>
+        <ul className="sys-floor">
+          {INFRA.map(([label, art]) => (
+            <li key={label}>
+              <svg viewBox="0 0 64 30" aria-hidden="true">
+                {art}
+              </svg>
+              <span>{label}</span>
+            </li>
+          ))}
+        </ul>
         <svg ref={layer} className="wires" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w || 1} ${geo.h || 1}`} aria-hidden="true">
           {EDGES.map(([a, b, socket]) => {
-            const k = edgeKey(a, b);
+            const key = edgeKey(a, b);
             const on = focus !== null && (a === focus || b === focus);
             return (
               <path
-                key={k}
-                ref={(e) => void (wires.current[k] = e)}
+                key={key}
+                ref={(e) => void (wires.current[key] = e)}
                 className={`wire${socket ? " socket" : ""}${on ? " lit" : ""}`}
-                d={geo.d[k] ?? ""}
+                d={geo.d[key] ?? ""}
               />
             );
           })}
