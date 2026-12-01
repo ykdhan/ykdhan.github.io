@@ -151,7 +151,7 @@ export default function App() {
             Zero to one.
           </h1>
           <p className="lede rise" style={{ "--d": "220ms" } as CSSProperties}>
-            <span>One engineer, whole product.</span> <span>I also add AI to services that already exist.</span>
+            <span>One engineer, whole product.</span> <span>Add AI to services that already exist.</span>
           </p>
           <div className="hero-actions rise" style={{ "--d": "340ms" } as CSSProperties}>
             <a className="btn primary" href="#contact" {...magnet}>
