@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 
+const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finePointer = () => typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches;
+
 const EMAIL = "ykdhan@gmail.com";
 
 const WORDS = ["apps.", "websites.", "AI products."];
@@ -38,49 +41,241 @@ function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; 
   );
 }
 
-/** Cycles through a list of words with a typewriter effect. */
-function Typer({ words }: { words: string[] }) {
+/** Swaps words letter by letter: old letters float off, new ones spring up. */
+function Roller({ words }: { words: string[] }) {
   const [i, setI] = useState(0);
-  const [n, setN] = useState(0);
-  const [del, setDel] = useState(false);
+  const [out, setOut] = useState(false);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setN(words[0].length);
-      return;
-    }
+    if (reduced()) return;
     const w = words[i];
     const t = setTimeout(
       () => {
-        if (!del && n === w.length) return setDel(true);
-        if (del && n === 0) {
-          setDel(false);
-          return setI((i + 1) % words.length);
-        }
-        setN(n + (del ? -1 : 1));
+        if (!out) return setOut(true);
+        setOut(false);
+        setI((i + 1) % words.length);
       },
-      !del && n === w.length ? 1400 : del ? 40 : 90
+      out ? 320 + w.length * 25 : 2600
     );
     return () => clearTimeout(t);
-  }, [n, del, i, words]);
+  }, [i, out, words]);
   return (
-    <span className="accent">
-      {words[i].slice(0, n)}
-      <span className="caret" />
+    <span className="roller accent">
+      <span className="sr-only">{words.join(", ")}</span>
+      <span aria-hidden="true">
+        {[...words[i]].map((c, k) => (
+          <span key={`${i}-${k}`} className={`ch ${out ? "out" : "in"}`} style={{ "--k": k } as CSSProperties}>
+            {c}
+          </span>
+        ))}
+      </span>
     </span>
   );
 }
 
-/** Makes an element drift slightly toward the cursor. */
-function useMagnet<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const move = (e: MouseEvent) => {
+/** Text that decodes from noise into place when it scrolls in (and again on hover). */
+function Scramble({ text, trigger }: { text: string; trigger?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.2}px, ${(e.clientY - r.top - r.height / 2) * 0.3}px)`;
-  };
-  const leave = () => ref.current && (ref.current.style.transform = "");
-  return { ref, onMouseMove: move, onMouseLeave: leave };
+    if (!el || reduced()) return;
+    const glyphs = "!<>-_/\\[]{}=+*^?#01";
+    let raf = 0;
+    const run = () => {
+      cancelAnimationFrame(raf);
+      let f = 0;
+      const total = text.length * 3 + 10;
+      const tick = () => {
+        el.textContent = [...text]
+          .map((c, k) => (c === " " || f > k * 3 + 8 ? c : glyphs[(Math.random() * glyphs.length) | 0]))
+          .join("");
+        if (f++ < total) raf = requestAnimationFrame(tick);
+        else el.textContent = text;
+      };
+      tick();
+    };
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          run();
+          io.disconnect();
+        }
+      },
+      { threshold: 1 }
+    );
+    io.observe(el);
+    const host = trigger ? el.closest(trigger) : el;
+    host?.addEventListener("mouseenter", run);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+      host?.removeEventListener("mouseenter", run);
+    };
+  }, [text, trigger]);
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span ref={ref} aria-hidden="true">
+        {text}
+      </span>
+    </>
+  );
+}
+
+/** Each line slides up from behind its own mask. */
+function Lines({ lines }: { lines: ReactNode[] }) {
+  return (
+    <>
+      {lines.map((l, k) => (
+        <span className="mask" key={k}>
+          <span style={{ "--l": k } as CSSProperties}>{l}</span>
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** Pulls an element toward the cursor on a spring, and records where the cursor entered. */
+function useMagnet<T extends HTMLElement>(strength = 0.3) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced()) return;
+    let x = 0,
+      y = 0,
+      tx = 0,
+      ty = 0,
+      raf = 0;
+    const step = () => {
+      x += (tx - x) * 0.16;
+      y += (ty - y) * 0.16;
+      el.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.1 ? requestAnimationFrame(step) : 0;
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+    const local = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      return [e.clientX - (r.left - x), e.clientY - (r.top - y), r.width, r.height];
+    };
+    const enter = (e: PointerEvent) => {
+      const [lx, ly] = local(e);
+      el.style.setProperty("--fx", `${lx}px`);
+      el.style.setProperty("--fy", `${ly}px`);
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const [lx, ly, w, h] = local(e);
+      tx = (lx - w / 2) * strength;
+      ty = (ly - h / 2) * strength;
+      kick();
+    };
+    const leave = (e: PointerEvent) => {
+      enter(e);
+      tx = ty = 0;
+      kick();
+    };
+    el.addEventListener("pointerenter", enter);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("pointerenter", enter);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", leave);
+    };
+  }, [strength]);
+  return ref;
+}
+
+/** A soft ring that trails the cursor, swells over anything clickable and can carry a label. */
+function Cursor() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!finePointer() || reduced()) return;
+    setOn(true);
+  }, []);
+  useEffect(() => {
+    const el = ref.current;
+    if (!on || !el) return;
+    let x = -100,
+      y = -100,
+      tx = x,
+      ty = y,
+      raf = 0;
+    const label = el.querySelector("span")!;
+    const loop = () => {
+      x += (tx - x) * 0.22;
+      y += (ty - y) * 0.22;
+      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      raf = requestAnimationFrame(loop);
+    };
+    const move = (e: PointerEvent) => {
+      tx = e.clientX;
+      ty = e.clientY;
+      const t = (e.target as Element).closest?.("a, button, [data-cursor]");
+      const text = t?.getAttribute("data-cursor") ?? "";
+      el.classList.toggle("hover", !!t);
+      el.classList.toggle("label", !!text);
+      if (text) label.textContent = text;
+      el.classList.add("on");
+    };
+    const leave = () => el.classList.remove("on");
+    const down = () => el.classList.add("down");
+    const up = () => el.classList.remove("down");
+    raf = requestAnimationFrame(loop);
+    addEventListener("pointermove", move);
+    document.documentElement.addEventListener("pointerleave", leave);
+    addEventListener("pointerdown", down);
+    addEventListener("pointerup", up);
+    return () => {
+      cancelAnimationFrame(raf);
+      removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", leave);
+      removeEventListener("pointerdown", down);
+      removeEventListener("pointerup", up);
+    };
+  }, [on]);
+  if (!on) return null;
+  return (
+    <div className="cursor" ref={ref} aria-hidden="true">
+      <span />
+    </div>
+  );
+}
+
+/** A small burst of sparks from a point on screen. */
+function burst(x: number, y: number) {
+  if (reduced()) return;
+  const colors = ["#ff5a1f", "#ffb38a", "#f2f2f2"];
+  const n = 18;
+  for (let k = 0; k < n; k++) {
+    const p = document.createElement("i");
+    p.className = "spark";
+    const a = (k / n) * Math.PI * 2 + Math.random() * 0.5;
+    const d = 36 + Math.random() * 56;
+    const size = 4 + Math.random() * 4;
+    Object.assign(p.style, {
+      left: `${x}px`,
+      top: `${y}px`,
+      width: `${size}px`,
+      height: `${size}px`,
+      background: colors[k % colors.length],
+      borderRadius: k % 3 === 0 ? "1px" : "50%"
+    });
+    document.body.appendChild(p);
+    p.animate(
+      [
+        { transform: "translate(-50%, -50%) scale(1) rotate(0deg)", opacity: 1 },
+        {
+          transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d + 18}px)) scale(0) rotate(${Math.random() * 360}deg)`,
+          opacity: 0.6
+        }
+      ],
+      { duration: 650 + Math.random() * 350, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    ).onfinish = () => p.remove();
+  }
 }
 
 /** Sets --mx/--my so CSS can paint a spotlight under the cursor. */
@@ -90,11 +285,27 @@ function spotlight(e: MouseEvent<HTMLElement>) {
   e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
 }
 
+/** Spotlight plus a gentle 3D lean toward the cursor. */
+function tilt(e: MouseEvent<HTMLElement>) {
+  spotlight(e);
+  if (reduced()) return;
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width - 0.5;
+  const py = (e.clientY - r.top) / r.height - 0.5;
+  el.style.setProperty("--rx", `${(-py * 8).toFixed(2)}deg`);
+  el.style.setProperty("--ry", `${(px * 10).toFixed(2)}deg`);
+}
+function untilt(e: MouseEvent<HTMLElement>) {
+  e.currentTarget.style.setProperty("--rx", "0deg");
+  e.currentTarget.style.setProperty("--ry", "0deg");
+}
+
 
 /** Animated sketch of a full-stack system: clients talk to a backend that runs on infrastructure. */
-function Node({ kind, title, sub }: { kind: string; title: string; sub: string }) {
+function Node({ kind, title, sub, n }: { kind: string; title: string; sub: string; n: number }) {
   return (
-    <div className="node" onMouseMove={spotlight}>
+    <div className="node" onMouseMove={spotlight} style={{ "--n": n } as CSSProperties}>
       <div className={`vis ${kind}`} aria-hidden="true">
         {kind === "browser" && (
           <>
@@ -137,17 +348,17 @@ function System() {
   return (
     <div className="system" role="img" aria-label="Frontend and mobile apps connect to a backend and database, running on infrastructure.">
       <div className="clients">
-        <Node kind="browser" title="Frontend" sub="Web" />
-        <Node kind="phone" title="Mobile" sub="iOS · Android" />
+        <Node kind="browser" title="Frontend" sub="Web" n={0} />
+        <Node kind="phone" title="Mobile" sub="iOS · Android" n={1} />
       </div>
-      <span className="link" />
+      <span className="link" style={{ "--n": 1.5 } as CSSProperties} />
       <div className="infra">
         <span className="infra-label">
           <span className="pulse" /> Infra
         </span>
-        <Node kind="server" title="Backend" sub="APIs" />
-        <span className="link" />
-        <Node kind="db" title="Database" sub="Data" />
+        <Node kind="server" title="Backend" sub="APIs" n={2} />
+        <span className="link" style={{ "--n": 2.5 } as CSSProperties} />
+        <Node kind="db" title="Database" sub="Data" n={3} />
       </div>
     </div>
   );
@@ -155,9 +366,11 @@ function System() {
 
 export default function App() {
   const [scrolled, setScrolled] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(0);
+  const [hop, setHop] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
-  const magnet = useMagnet<HTMLAnchorElement>();
+  const hero = useRef<HTMLElement>(null);
+  const magnet = useMagnet<HTMLAnchorElement>(0.28);
 
   useEffect(() => {
     const onScroll = () => {
@@ -170,26 +383,58 @@ export default function App() {
     return () => removeEventListener("scroll", onScroll);
   }, []);
 
-  const copy = async () => {
+  // The hero glow leans toward the cursor.
+  useEffect(() => {
+    if (!finePointer() || reduced()) return;
+    const move = (e: PointerEvent) => {
+      hero.current?.style.setProperty("--gx", (e.clientX / innerWidth - 0.5).toFixed(3));
+      hero.current?.style.setProperty("--gy", (e.clientY / innerHeight - 0.5).toFixed(3));
+    };
+    addEventListener("pointermove", move, { passive: true });
+    return () => removeEventListener("pointermove", move);
+  }, []);
+
+  useEffect(() => {
+    console.log(
+      "%cYK.%c  Reading the source? Same. Let's talk → " + EMAIL,
+      "color:#ff5a1f;font:800 20px Inter,sans-serif",
+      "color:#a3a3a3;font:13px Inter,sans-serif"
+    );
+  }, []);
+
+  const copy = async (e: MouseEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const [x, y] = e.detail === 0 ? [r.left + r.width / 2, r.top + r.height / 2] : [e.clientX, e.clientY];
     try {
       await navigator.clipboard.writeText(EMAIL);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
+      burst(x, y);
+      setCopied((c) => c + 1);
     } catch {
       location.href = `mailto:${EMAIL}`;
     }
   };
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(0), 1800);
+    return () => clearTimeout(t);
+  }, [copied]);
 
   return (
     <>
+      <Cursor />
       <div className="progress" ref={bar} aria-hidden="true" />
       <header className={`nav${scrolled ? " solid" : ""}`}>
         <div className="wrap nav-inner">
-          <a href="#top" className="logo" aria-label="YK, home">
-            YK<span className="dot">.</span>
+          <a href="#top" className="logo" aria-label="YK, home" onClick={() => setHop(true)}>
+            YK
+            <span className={`dot${hop ? " hop" : ""}`} onAnimationEnd={() => setHop(false)}>
+              .
+            </span>
           </a>
           <nav aria-label="Sections">
-            <a href="#skills">Skills</a>
+            <a href="#skills" className="nav-link">
+              Skills
+            </a>
             <a href="#contact" className="nav-cta">
               Contact
             </a>
@@ -198,30 +443,37 @@ export default function App() {
       </header>
 
       <main id="top">
-        <section className="hero wrap">
+        <section className="hero wrap" ref={hero}>
           <p className="eyebrow rise" style={{ "--d": "0ms" } as CSSProperties}>
             <span className="pulse" aria-hidden="true" /> YK · AI Software Engineer
           </p>
-          <h1 className="rise" style={{ "--d": "100ms" } as CSSProperties}>
-            I build <Typer words={WORDS} />
-            <br />
-            Zero to one.
+          <h1 className="lines-up">
+            <Lines lines={[<>I build <Roller words={WORDS} /></>, "Zero to one."]} />
           </h1>
-          <p className="lede rise" style={{ "--d": "220ms" } as CSSProperties}>
+          <p className="lede rise" style={{ "--d": "420ms" } as CSSProperties}>
             <span>One engineer, whole product.</span> <span>Add AI to services that already exist.</span>
           </p>
-          <div className="hero-actions rise" style={{ "--d": "340ms" } as CSSProperties}>
-            <a className="btn primary" href="#contact" {...magnet}>
-              Start a project <span className="arrow">→</span>
+          <div className="hero-actions rise" style={{ "--d": "540ms" } as CSSProperties}>
+            <a className="btn primary" href="#contact" ref={magnet}>
+              <span className="btn-label">Start a project</span>
+              <span className="arrow" aria-hidden="true">
+                <span>→</span>
+                <span>→</span>
+              </span>
             </a>
           </div>
+          <a href="#skills" className="scroll-cue rise" style={{ "--d": "900ms" } as CSSProperties} aria-label="Scroll to skills">
+            <span />
+          </a>
         </section>
 
         <section className="wrap section pillars">
           {PILLARS.map(([no, title, body], i) => (
             <Reveal key={no} delay={i * 90}>
-              <article className="pillar" onMouseMove={spotlight}>
-                <span className="no">{no}</span>
+              <article className="pillar" onMouseMove={tilt} onMouseLeave={untilt}>
+                <span className="no">
+                  <Scramble text={no} trigger=".pillar" />
+                </span>
                 <h2>{title}</h2>
                 <p>{body}</p>
               </article>
@@ -231,14 +483,16 @@ export default function App() {
 
         <section id="skills" className="wrap section">
           <Reveal>
-            <p className="kicker">Skills</p>
+            <p className="kicker">
+              <Scramble text="Skills" />
+            </p>
           </Reveal>
           <Reveal>
             <div className="skill ai" onMouseMove={spotlight}>
               <h3>AI &amp; LLM</h3>
               <ul>
                 {AI_SKILLS.map((it, j) => (
-                  <li key={it} style={{ "--i": j } as CSSProperties}>
+                  <li key={it} style={{ "--i": j, "--r": `${j % 2 ? 2.5 : -2.5}deg` } as CSSProperties}>
                     {it}
                   </li>
                 ))}
@@ -249,11 +503,11 @@ export default function App() {
 
         <section className="wrap section">
           <Reveal>
-            <p className="kicker">Full-stack</p>
+            <p className="kicker">
+              <Scramble text="Full-stack" />
+            </p>
             <h2 className="big">
-              The whole system.
-              <br />
-              <span className="muted">Built by one person.</span>
+              <Lines lines={["The whole system.", <span className="muted">Built by one person.</span>]} />
             </h2>
           </Reveal>
           <Reveal delay={120}>
@@ -264,14 +518,23 @@ export default function App() {
         <section id="contact" className="wrap section contact">
           <Reveal>
             <h2>
-              Got an idea, or a product that needs AI?
-              <br />
-              <span className="accent">Let's build it.</span>
+              <Lines lines={["Got an idea, or a product that needs AI?", <span className="accent">Let's build it.</span>]} />
             </h2>
-            <button className="mail" onClick={copy} aria-label={`Copy email ${EMAIL}`}>
-              {EMAIL}
-              <span className={`copied${copied ? " on" : ""}`}>{copied ? "Copied ✓" : "Click to copy"}</span>
+            <button className="mail" onClick={copy} aria-label={`Copy email ${EMAIL}`} data-cursor={copied ? "✓" : "copy"}>
+              <span className="mail-text" aria-hidden="true">
+                {[...EMAIL].map((c, k) => (
+                  <span key={k} style={{ "--k": k } as CSSProperties}>
+                    {c}
+                  </span>
+                ))}
+              </span>
+              <span className={`copied${copied ? " on" : ""}`} key={copied ? `c${copied}` : "idle"}>
+                {copied ? "Copied ✓" : "Click to copy"}
+              </span>
             </button>
+            <span className="sr-only" aria-live="polite">
+              {copied ? "Email copied" : ""}
+            </span>
             <div className="links">
               <a href="https://github.com/ykdhan" target="_blank" rel="noreferrer">
                 GitHub <span aria-hidden="true">↗</span>
@@ -286,7 +549,9 @@ export default function App() {
 
       <footer className="wrap footer">
         <span>© {new Date().getFullYear()} YK</span>
-        <span>AI Software Engineer</span>
+        <a href="#top" className="to-top">
+          Back to top <span aria-hidden="true">↑</span>
+        </a>
       </footer>
     </>
   );
