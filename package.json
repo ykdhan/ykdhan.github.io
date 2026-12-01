@@ -1,18 +1,26 @@
 {
-  "name": "yk",
+  "name": "yk-portfolio",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
+  "version": "3.0.0",
+  "type": "module",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "dev:landing": "npm run dev -w @yk/landing",
-    "dev:admin": "npm run dev -w @yk/admin",
-    "dev:server": "npm run dev -w @yk/server",
-    "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.3",
+    "vite": "^5.4.14"
   }
 }
