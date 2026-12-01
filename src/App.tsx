@@ -13,6 +13,46 @@ const PILLARS = [
   ["03", "AI for existing services", "Make what you already run smarter."]
 ];
 
+const ICONS: Record<string, ReactNode> = {
+  "01": (
+    <>
+      <circle cx="6" cy="18" r="1.6" />
+      <path d="M8 16 18 6" />
+      <path d="M10.5 6H18v7.5" />
+    </>
+  ),
+  "02": (
+    <>
+      <rect x="2.5" y="4.5" width="13" height="10" rx="2" />
+      <path d="M6 18.5h5" />
+      <rect x="16" y="8.5" width="5.5" height="11" rx="1.5" />
+    </>
+  ),
+  "03": (
+    <>
+      <path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z" />
+      <path d="M18 15v5M15.5 17.5h5" />
+    </>
+  ),
+  ai: (
+    <>
+      <rect x="6.5" y="6.5" width="11" height="11" rx="2.5" />
+      <path d="M10 10h4v4h-4z" />
+      <path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21" />
+    </>
+  )
+};
+
+function Icon({ name }: { name: string }) {
+  return (
+    <span className="ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        {ICONS[name]}
+      </svg>
+    </span>
+  );
+}
+
 const AI_SKILLS = ["Chatbots", "Automation", "AI agents", "Smart search (RAG)", "Tool connections (MCP)"];
 
 /** Fades children in once they scroll into view. */
@@ -713,18 +753,18 @@ export default function App() {
               </span>
             </a>
           </div>
-          <a href="#skills" className="scroll-cue rise" style={{ "--d": "900ms" } as CSSProperties} aria-label="Scroll to skills">
-            <span />
-          </a>
         </section>
 
         <section className="wrap section pillars">
           {PILLARS.map(([no, title, body], i) => (
             <Reveal key={no} delay={i * 90}>
               <article className="pillar" onMouseMove={tilt} onMouseLeave={untilt}>
-                <span className="no">
-                  <Scramble text={no} trigger=".pillar" />
-                </span>
+                <div className="pillar-top">
+                  <Icon name={no} />
+                  <span className="no">
+                    <Scramble text={no} trigger=".pillar" />
+                  </span>
+                </div>
                 <h2>{title}</h2>
                 <p>{body}</p>
               </article>
@@ -740,7 +780,10 @@ export default function App() {
           </Reveal>
           <Reveal>
             <div className="skill ai" onMouseMove={spotlight}>
-              <h3>AI &amp; LLM</h3>
+              <div className="skill-head">
+                <Icon name="ai" />
+                <h3>AI &amp; LLM</h3>
+              </div>
               <ul>
                 {AI_SKILLS.map((it, j) => (
                   <li key={it} style={{ "--i": j, "--r": `${j % 2 ? 2.5 : -2.5}deg` } as CSSProperties}>

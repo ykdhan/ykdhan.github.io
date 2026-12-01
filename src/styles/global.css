@@ -473,43 +473,6 @@ main {
   transition-delay: 0.08s;
 }
 
-.scroll-cue {
-  display: block;
-  width: 22px;
-  height: 36px;
-  margin-top: 64px;
-  border: 1.5px solid var(--line-strong);
-  border-radius: 999px;
-  position: relative;
-  transition: border-color 0.3s;
-}
-.scroll-cue span {
-  position: absolute;
-  left: calc(50% - 2px);
-  top: 7px;
-  width: 4px;
-  height: 7px;
-  border-radius: 2px;
-  background: var(--accent);
-  animation: wheel 1.8s var(--ease) infinite;
-}
-.scroll-cue:hover {
-  border-color: var(--accent);
-}
-@keyframes wheel {
-  0% {
-    opacity: 0;
-    transform: translateY(-3px);
-  }
-  30% {
-    opacity: 1;
-  }
-  80%,
-  100% {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
 
 /* ---------- sections ---------- */
 
@@ -552,61 +515,131 @@ main {
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
+.pillar,
+.skill {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #161616 0%, #101010 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
 .pillar {
   height: 100%;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 28px;
+  padding: 26px 26px 30px;
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: border-color 0.3s, transform 0.6s var(--ease), box-shadow 0.4s;
+}
+/* accent rule that sweeps in along the bottom edge */
+.pillar::before {
+  content: "";
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), rgba(255, 90, 31, 0));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease);
 }
 .pillar:hover {
   border-color: var(--line-strong);
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px);
-  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 28px 60px -28px rgba(0, 0, 0, 0.9);
+}
+.pillar:hover::before {
+  transform: scaleX(1);
+}
+.pillar-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--accent);
+  background: radial-gradient(circle at 30% 20%, rgba(255, 90, 31, 0.22), rgba(255, 90, 31, 0.06) 70%);
+  border: 1px solid rgba(255, 90, 31, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: transform 0.5s var(--spring), background 0.3s, color 0.3s;
+}
+.ico svg {
+  width: 22px;
+  height: 22px;
+}
+.pillar:hover .ico {
+  transform: rotate(-8deg) scale(1.08);
 }
 .pillar .no {
   display: inline-block;
-  transition: transform 0.5s var(--spring);
+  padding-top: 2px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  transition: color 0.3s, transform 0.5s var(--spring);
 }
 .pillar:hover .no {
-  transform: translateX(4px) scale(1.15);
-}
-.pillar .no {
-  font-family: var(--mono);
-  font-size: 13px;
   color: var(--accent);
+  transform: translateX(-2px);
 }
 .pillar h2 {
-  margin-top: 28px;
+  margin-top: 40px;
   font-size: 20px;
+  line-height: 1.3;
   letter-spacing: -0.025em;
 }
 .pillar p {
-  margin-top: 8px;
+  margin-top: 10px;
   color: var(--text-2);
   font-size: 15px;
+  line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .skill {
-  height: 100%;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 24px 28px 28px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 28px;
+  padding: 28px;
+  border-color: rgba(255, 90, 31, 0.28);
   transition: border-color 0.3s;
 }
-.skill:hover {
-  border-color: rgba(255, 90, 31, 0.45);
+/* dotted field + warm glow give the wide card some texture */
+.skill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.2px) 0 0 / 18px 18px,
+    radial-gradient(420px circle at 0% 0%, rgba(255, 90, 31, 0.12), transparent 70%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.35) 60%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.35) 60%, #000 100%);
 }
-.skill.ai {
-  border-color: rgba(255, 90, 31, 0.3);
+.skill:hover {
+  border-color: rgba(255, 90, 31, 0.5);
+}
+.skill-head {
+  padding-right: 28px;
+  border-right: 1px solid var(--line);
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 .skill h3 {
-  font-size: 15px;
-  font-weight: 600;
-  margin-bottom: 18px;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.skill:hover .ico {
+  transform: rotate(90deg);
 }
 .skill ul {
   list-style: none;
@@ -617,27 +650,35 @@ main {
   gap: 8px;
 }
 .skill li {
-  font-size: 13.5px;
-  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  padding: 8px 14px 8px 11px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
-  color: var(--text-2);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
   white-space: nowrap;
-  opacity: 0;
-  transform: translateY(8px);
   cursor: default;
-  transition: color 0.2s, border-color 0.2s, background 0.2s, translate 0.4s var(--spring), rotate 0.4s var(--spring);
+  transition: color 0.2s, border-color 0.2s, background 0.2s, translate 0.4s var(--spring), rotate 0.4s var(--spring), scale 0.2s;
+}
+.skill li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(255, 90, 31, 0.7);
+  transition: background 0.2s, box-shadow 0.2s;
 }
 .in .skill li {
-  animation: chip 0.6s var(--spring) calc(0.25s + var(--i) * 50ms) forwards;
+  animation: chip 0.6s var(--spring) calc(0.25s + var(--i) * 50ms) backwards;
 }
 @keyframes chip {
   from {
+    opacity: 0;
     transform: translateY(10px) scale(0.85);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 .skill li:hover {
@@ -647,16 +688,12 @@ main {
   translate: 0 -4px;
   rotate: var(--r, 0deg);
 }
-.skill li:active {
-  animation: jiggle 0.4s var(--ease);
+.skill li:hover::before {
+  background: var(--accent-ink);
+  box-shadow: none;
 }
-@keyframes jiggle {
-  30% {
-    scale: 0.9;
-  }
-  60% {
-    scale: 1.08;
-  }
+.skill li:active {
+  scale: 0.94;
 }
 
 /* full-stack system */
@@ -1239,6 +1276,19 @@ button.node {
   .pillars {
     grid-template-columns: 1fr;
   }
+  .skill {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 24px;
+  }
+  .skill-head {
+    padding: 0 0 20px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pillar h2 {
+    margin-top: 24px;
+  }
 }
 @media (max-width: 800px) {
   .system {
@@ -1270,9 +1320,6 @@ button.node {
   .served {
     bottom: 8px;
   }
-  .scroll-cue {
-    display: none;
-  }
 }
 @media (max-width: 600px) {
   .wrap {
@@ -1302,7 +1349,7 @@ button.node {
     padding-bottom: max(40px, calc(24px + env(safe-area-inset-bottom)));
   }
   .pillar h2 {
-    margin-top: 16px;
+    margin-top: 22px;
   }
 }
 
