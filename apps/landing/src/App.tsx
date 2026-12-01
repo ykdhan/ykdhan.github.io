@@ -1,169 +1,226 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
-import type { PublicData } from "@yk/shared";
-import Avatar, { type AvatarHandle } from "./hud/avatar/Avatar";
-import Panel from "./hud/Panels";
-import { useAssistant } from "./hud/useAssistant";
-import { FALLBACK, fetchPublic } from "./lib/api";
-import { useLocale } from "./i18n/LocaleContext";
-import { t } from "./i18n/strings";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const PROMPT = "C:\\YK>";
+const EMAIL = "ykdhan@gmail.com";
+
+const WORDS = ["apps.", "websites.", "AI products."];
+
+const PILLARS = [
+  ["01", "Zero to 100, solo", "Idea to launch. Design, frontend, backend, deploy."],
+  ["02", "App or web", "iOS, Android, and the web. No boundary."],
+  ["03", "AI for existing services", "Make what you already run smarter."]
+];
+
+const SKILLS: [string, string[]][] = [
+  ["AI & LLM", ["LLM apps", "RAG", "Agents", "MCP", "Embeddings", "Streaming UX"]],
+  ["Frontend", ["TypeScript", "React", "Next.js", "Vue", "Three.js"]],
+  ["Mobile", ["React Native", "Flutter"]],
+  ["Backend", ["Node.js", "GraphQL", "PostgreSQL", "Firebase"]],
+  ["Infra", ["Vercel", "Railway", "Docker", "CI/CD"]]
+];
+
+/** Fades children in once they scroll into view. */
+function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={`reveal${shown ? " in" : ""} ${className}`} style={{ "--d": `${delay}ms` } as CSSProperties}>
+      {children}
+    </div>
+  );
+}
+
+/** Cycles through a list of words with a typewriter effect. */
+function Typer({ words }: { words: string[] }) {
+  const [i, setI] = useState(0);
+  const [n, setN] = useState(0);
+  const [del, setDel] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setN(words[0].length);
+      return;
+    }
+    const w = words[i];
+    const t = setTimeout(
+      () => {
+        if (!del && n === w.length) return setDel(true);
+        if (del && n === 0) {
+          setDel(false);
+          return setI((i + 1) % words.length);
+        }
+        setN(n + (del ? -1 : 1));
+      },
+      !del && n === w.length ? 1400 : del ? 40 : 90
+    );
+    return () => clearTimeout(t);
+  }, [n, del, i, words]);
+  return (
+    <span className="accent">
+      {words[i].slice(0, n)}
+      <span className="caret" />
+    </span>
+  );
+}
+
+/** Makes an element drift slightly toward the cursor. */
+function useMagnet<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const move = (e: MouseEvent) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.2}px, ${(e.clientY - r.top - r.height / 2) * 0.3}px)`;
+  };
+  const leave = () => ref.current && (ref.current.style.transform = "");
+  return { ref, onMouseMove: move, onMouseLeave: leave };
+}
+
+/** Sets --mx/--my so CSS can paint a spotlight under the cursor. */
+function spotlight(e: MouseEvent<HTMLElement>) {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+}
 
 export default function App() {
-  const { locale, setLocale, toggle } = useLocale();
-  const avatar = useRef<AvatarHandle>(null);
-  const [data, setData] = useState<PublicData>(FALLBACK);
-  const [input, setInput] = useState("");
-  const assistant = useAssistant(avatar, locale, setLocale);
-  const { print, say } = assistant;
-  const logRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const booted = useRef(false);
-  const [cleared, setCleared] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
+  const magnet = useMagnet<HTMLAnchorElement>();
 
-  // Boot sequence: a few BIOS-style lines, then the greeting.
   useEffect(() => {
-    if (booted.current) return;
-    booted.current = true;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    (async () => {
-      const step = reduced ? 0 : 260;
-      print("RALPH BIOS v1.0  (C) YK");
-      await wait(step);
-      print(t(locale, "bootMemory"));
-      await wait(step);
-      let profile = FALLBACK;
-      let ok = true;
-      try {
-        profile = await fetchPublic();
-        setData(profile);
-      } catch {
-        ok = false;
-      }
-      print(`${t(locale, "bootProfile")} ${t(locale, ok ? "bootOk" : "bootFail")}`);
-      await wait(step * 1.5);
-      say(profile.profile.greeting[locale]);
-    })();
-  }, [locale, print, say]);
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.current?.style.setProperty("transform", `scaleX(${max > 0 ? scrollY / max : 0})`);
+      setScrolled(scrollY > 8);
+    };
+    onScroll();
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => removeEventListener("scroll", onScroll);
+  }, []);
 
-  // Keep the newest line in view.
-  useLayoutEffect(() => {
-    const el = logRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [assistant.turns]);
-
-  const suggestions = data.profile.suggestions[locale];
-
-  const run = (raw: string) => {
-    const cmd = raw.trim();
-    if (!cmd) return;
-    const upper = cmd.toUpperCase();
-    const n = Number(cmd);
-    if (Number.isInteger(n) && n >= 1 && n <= suggestions.length) return assistant.ask(suggestions[n - 1]);
-    if (upper === "CLS" || upper === "CLEAR") return setCleared(assistant.turns.length);
-    if (upper === "HELP" || upper === "?") return say(t(locale, "help"));
-    if (upper === "VOICE") return assistant.setVoice((v) => !v);
-    if (upper === "LANG KO" || upper === "LANG EN") return setLocale(upper.endsWith("KO") ? "ko" : "en");
-    assistant.ask(cmd);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      location.href = `mailto:${EMAIL}`;
+    }
   };
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    run(input);
-    setInput("");
-  };
-
-  const visible = assistant.turns.slice(cleared);
 
   return (
-    <div className="term crt" onClick={() => window.getSelection()?.isCollapsed && inputRef.current?.focus()}>
-      <header className="term-bar">
-        <span>
-          {data.profile.assistantName.toUpperCase()} v1.0 · {data.profile.alias || data.profile.name}
-        </span>
-        <nav>
-          <button onClick={() => assistant.setVoice((v) => !v)} aria-pressed={assistant.voice}>
-            [{t(locale, assistant.voice ? "voiceOn" : "voiceOff")}]
-          </button>
-          <button onClick={toggle} aria-label="Toggle language">
-            [<span className={locale === "en" ? "on" : ""}>EN</span>|
-            <span className={locale === "ko" ? "on" : ""}>KO</span>]
-          </button>
-        </nav>
+    <>
+      <div className="progress" ref={bar} aria-hidden="true" />
+      <header className={`nav${scrolled ? " solid" : ""}`}>
+        <div className="wrap nav-inner">
+          <a href="#top" className="logo" aria-label="YK, home">
+            YK<span className="dot">.</span>
+          </a>
+          <nav aria-label="Sections">
+            <a href="#skills">Skills</a>
+            <a href="#contact" className="nav-cta">
+              Contact
+            </a>
+          </nav>
+        </div>
       </header>
 
-      <Avatar ref={avatar} state={assistant.state} className="avatar" />
+      <main id="top">
+        <section className="hero wrap">
+          <p className="eyebrow rise" style={{ "--d": "0ms" } as CSSProperties}>
+            <span className="pulse" aria-hidden="true" /> YK · AI Software Engineer
+          </p>
+          <h1 className="rise" style={{ "--d": "100ms" } as CSSProperties}>
+            I build <Typer words={WORDS} />
+            <br />
+            Zero to 100.
+          </h1>
+          <p className="lede rise" style={{ "--d": "220ms" } as CSSProperties}>
+            One engineer, whole product. And I add AI to services that already exist.
+          </p>
+          <div className="hero-actions rise" style={{ "--d": "340ms" } as CSSProperties}>
+            <a className="btn primary" href="#contact" {...magnet}>
+              Start a project <span className="arrow">→</span>
+            </a>
+          </div>
+        </section>
 
-      <div className="term-log" ref={logRef} aria-live="polite">
-        {visible.map((turn, i) => {
-          const live = i === visible.length - 1 && assistant.state === "speaking";
-          if (turn.kind === "system") {
-            return (
-              <p key={turn.id} className="line sys">
-                {turn.answer}
-              </p>
-            );
-          }
-          return (
-            <div key={turn.id} className="turn">
-              {turn.question && (
-                <p className="line user">
-                  <span className="prompt">{PROMPT}</span> {turn.question}
-                </p>
-              )}
-              {(turn.answer || live || (i === visible.length - 1 && assistant.state === "thinking")) && (
-                <p className={`line ralph-line${turn.error ? " err" : ""}`}>
-                  <span className="tag">{turn.error ? "ERR" : "RALPH"}&gt;</span> {turn.answer}
-                  {assistant.state === "thinking" && i === visible.length - 1 && !turn.answer && (
-                    <span className="spinner" />
-                  )}
-                  {live && <span className="cursor">█</span>}
-                </p>
-              )}
-              {turn.panels.map((p) => (
-                <Panel key={p.key} req={p} data={data} locale={locale} />
-              ))}
-              {turn.notices.map((n) => (
-                <p key={n} className="line notice">
-                  {n}
-                </p>
-              ))}
-            </div>
-          );
-        })}
-      </div>
-
-      {suggestions.length > 0 && (
-        <div className="term-menu">
-          <span className="dim">{t(locale, "menu")}:</span>
-          {suggestions.map((s, i) => (
-            <button key={s} onClick={() => assistant.ask(s)}>
-              [{i + 1}] {s}
-            </button>
+        <section className="wrap section pillars">
+          {PILLARS.map(([no, title, body], i) => (
+            <Reveal key={no} delay={i * 90}>
+              <article className="pillar" onMouseMove={spotlight}>
+                <span className="no">{no}</span>
+                <h2>{title}</h2>
+                <p>{body}</p>
+              </article>
+            </Reveal>
           ))}
-        </div>
-      )}
+        </section>
 
-      <form className="term-prompt" onSubmit={submit}>
-        <label htmlFor="cmd" className="prompt">
-          {PROMPT}
-        </label>
-        <input
-          id="cmd"
-          ref={inputRef}
-          value={input}
-          maxLength={1500}
-          autoComplete="off"
-          spellCheck={false}
-          placeholder={t(locale, "placeholder")}
-          onChange={(e) => {
-            setInput(e.target.value);
-            assistant.onTyping();
-          }}
-          onBlur={assistant.onBlur}
-        />
-      </form>
-    </div>
+        <section id="skills" className="wrap section">
+          <Reveal>
+            <p className="kicker">Skills</p>
+          </Reveal>
+          <div className="skills">
+            {SKILLS.map(([group, items], i) => (
+              <Reveal key={group} delay={i * 70} className={i === 0 ? "featured" : ""}>
+                <div className="skill" onMouseMove={spotlight}>
+                  <h3>{group}</h3>
+                  <ul>
+                    {items.map((it, j) => (
+                      <li key={it} style={{ "--i": j } as CSSProperties}>
+                        {it}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        <section id="contact" className="wrap section contact">
+          <Reveal>
+            <h2>
+              Got an idea, or a product that needs AI?
+              <br />
+              <span className="accent">Let's build it.</span>
+            </h2>
+            <button className="mail" onClick={copy} aria-label={`Copy email ${EMAIL}`}>
+              {EMAIL}
+              <span className={`copied${copied ? " on" : ""}`}>{copied ? "Copied ✓" : "Click to copy"}</span>
+            </button>
+            <div className="links">
+              <a href="https://github.com/ykdhan" target="_blank" rel="noreferrer">
+                GitHub <span aria-hidden="true">↗</span>
+              </a>
+              <a href="https://www.linkedin.com/in/ykdhan" target="_blank" rel="noreferrer">
+                LinkedIn <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </Reveal>
+        </section>
+      </main>
+
+      <footer className="wrap footer">
+        <span>© {new Date().getFullYear()} YK</span>
+        <span>Seoul</span>
+      </footer>
+    </>
   );
 }
