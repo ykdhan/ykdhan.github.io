@@ -5,15 +5,15 @@ const EMAIL = "ykdhan@gmail.com";
 const WORDS = ["apps.", "websites.", "AI products."];
 
 const PILLARS = [
-  ["01", "Zero to 100, solo", "Idea to launch. Design, frontend, backend, deploy."],
+  ["01", "Zero to one, solo", "Idea to launch. Design, frontend, backend, deploy."],
   ["02", "App or web", "iOS, Android, and the web. No boundary."],
   ["03", "AI for existing services", "Make what you already run smarter."]
 ];
 
 const SKILLS: [string, string[]][] = [
-  ["AI & LLM", ["LLM apps", "RAG", "Agents", "MCP", "Embeddings", "Streaming UX"]],
+  ["AI & LLM", ["Chatbots & assistants", "AI agents", "Search over your data (RAG)", "Claude / OpenAI APIs", "Live typing responses", "MCP"]],
   ["Frontend", ["TypeScript", "React", "Next.js", "Vue", "Three.js"]],
-  ["Mobile", ["React Native", "Flutter"]],
+  ["Mobile", ["Swift", "Kotlin", "React Native", "Flutter"]],
   ["Backend", ["Node.js", "GraphQL", "PostgreSQL", "Firebase"]],
   ["Infra", ["Vercel", "Railway", "Docker", "CI/CD"]]
 ];
@@ -148,7 +148,7 @@ export default function App() {
           <h1 className="rise" style={{ "--d": "100ms" } as CSSProperties}>
             I build <Typer words={WORDS} />
             <br />
-            Zero to 100.
+            Zero to one.
           </h1>
           <p className="lede rise" style={{ "--d": "220ms" } as CSSProperties}>
             One engineer, whole product. And I add AI to services that already exist.
