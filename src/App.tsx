@@ -302,65 +302,316 @@ function untilt(e: MouseEvent<HTMLElement>) {
 }
 
 
-/** Animated sketch of a full-stack system: clients talk to a backend that runs on infrastructure. */
-function Node({ kind, title, sub, n }: { kind: string; title: string; sub: string; n: number }) {
+/** Mini illustration inside each system node. */
+function Vis({ kind }: { kind: string }) {
   return (
-    <div className="node" onMouseMove={spotlight} style={{ "--n": n } as CSSProperties}>
-      <div className={`vis ${kind}`} aria-hidden="true">
-        {kind === "browser" && (
-          <>
-            <i className="bar" />
-            <i className="l l1" />
-            <i className="l l2" />
-            <i className="l l3" />
-          </>
-        )}
-        {kind === "phone" && (
-          <>
-            <i className="notch" />
-            <i className="l l1" />
-            <i className="l l2" />
-            <i className="l l3" />
-          </>
-        )}
-        {kind === "server" && (
-          <>
-            <i className="rack r1" />
-            <i className="rack r2" />
-            <i className="rack r3" />
-          </>
-        )}
-        {kind === "db" && (
-          <>
-            <i className="disc d1" />
-            <i className="disc d2" />
-            <i className="disc d3" />
-          </>
-        )}
-      </div>
-      <h3>{title}</h3>
-      <p>{sub}</p>
+    <div className={`vis ${kind}`} aria-hidden="true">
+      {kind === "browser" && (
+        <>
+          <i className="bar" />
+          <i className="l l1" />
+          <i className="l l2" />
+          <i className="l l3" />
+        </>
+      )}
+      {kind === "phone" && (
+        <>
+          <i className="notch" />
+          <i className="l l1" />
+          <i className="l l2" />
+          <i className="l l3" />
+        </>
+      )}
+      {kind === "server" && (
+        <>
+          <i className="rack r1" />
+          <i className="rack r2" />
+          <i className="rack r3" />
+        </>
+      )}
+      {kind === "db" && (
+        <>
+          <i className="disc d1" />
+          <i className="disc d2" />
+          <i className="disc d3" />
+        </>
+      )}
     </div>
   );
 }
 
+type Client = "web" | "mobile";
+const EASE_IO = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Adds a class for a while; overlapping calls keep it on until the last one ends. */
+function hold(el: HTMLElement, cls: string, ms: number) {
+  const n = Number(el.dataset[cls] ?? 0) + 1;
+  el.dataset[cls] = String(n);
+  el.classList.add(cls);
+  setTimeout(() => {
+    const k = Number(el.dataset[cls]) - 1;
+    el.dataset[cls] = String(k);
+    if (!k) el.classList.remove(cls);
+  }, ms);
+}
+
+/**
+ * A live sketch of a full-stack system. Clients send requests along curved wires to the backend,
+ * which queries the database and answers. Click a client to send one yourself.
+ */
 function System() {
+  const root = useRef<HTMLDivElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const web = useRef<HTMLButtonElement>(null);
+  const mobile = useRef<HTMLButtonElement>(null);
+  const api = useRef<HTMLDivElement>(null);
+  const db = useRef<HTMLDivElement>(null);
+  const wWeb = useRef<SVGPathElement>(null);
+  const wMobile = useRef<SVGPathElement>(null);
+  const wDb = useRef<SVGPathElement>(null);
+  const [geo, setGeo] = useState({ w: 0, h: 0, web: "", mobile: "", db: "" });
+  const [served, setServed] = useState(0);
+  const poke = useRef<(c: Client) => void>(() => {});
+
+  // Lay the wires between the nodes' edges, whichever way the layout flows.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const box = (n: HTMLElement) => {
+      let x = 0,
+        y = 0,
+        e: HTMLElement | null = n;
+      while (e && e !== el) {
+        x += e.offsetLeft;
+        y += e.offsetTop;
+        e = e.offsetParent as HTMLElement | null;
+      }
+      const w = n.offsetWidth,
+        h = n.offsetHeight;
+      return { l: x, t: y, r: x + w, b: y + h, cx: x + w / 2, cy: y + h / 2 };
+    };
+    const curve = (x1: number, y1: number, x2: number, y2: number, horiz: boolean) => {
+      if (horiz) {
+        const m = (x1 + x2) / 2;
+        return `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`;
+      }
+      const m = (y1 + y2) / 2;
+      return `M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`;
+    };
+    const measure = () => {
+      if (!web.current || !mobile.current || !api.current || !db.current) return;
+      const w = box(web.current),
+        m = box(mobile.current),
+        a = box(api.current),
+        d = box(db.current);
+      const horiz = a.l >= w.r;
+      setGeo({
+        w: el.offsetWidth,
+        h: el.offsetHeight,
+        web: horiz ? curve(w.r, w.cy, a.l, a.cy - 14, true) : curve(w.cx, w.b, a.cx - 24, a.t, false),
+        mobile: horiz ? curve(m.r, m.cy, a.l, a.cy + 14, true) : curve(m.cx, m.b, a.cx + 24, a.t, false),
+        db: horiz ? curve(a.r, a.cy, d.l, d.cy, true) : curve(a.cx, a.b, d.cx, d.t, false)
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    for (const p of [wWeb, wMobile, wDb]) p.current?.style.setProperty("--len", String(p.current.getTotalLength()));
+  }, [geo]);
+
+  // The request lifecycle, and the loop that drives it while the diagram is on screen.
+  useEffect(() => {
+    const el = root.current,
+      layer = svg.current;
+    if (!el || !layer || reduced()) return;
+
+    const along = (path: SVGPathElement, ms: number, back: boolean, kind: "req" | "res") =>
+      new Promise<void>((done) => {
+        const len = path.getTotalLength();
+        const tail = Math.min(70, len * 0.45);
+        const dot = document.createElement("i");
+        dot.className = `packet ${kind}`;
+        el.appendChild(dot);
+        const trail = path.cloneNode() as SVGPathElement;
+        trail.setAttribute("class", `trail ${kind}`);
+        trail.removeAttribute("style");
+        trail.style.strokeDasharray = `${tail} ${len + tail}`;
+        layer.appendChild(trail);
+        const t0 = performance.now();
+        const tick = (now: number) => {
+          const p = Math.min(1, (now - t0) / ms);
+          const at = (back ? 1 - EASE_IO(p) : EASE_IO(p)) * len;
+          const pt = path.getPointAtLength(at);
+          dot.style.transform = `translate(${pt.x}px, ${pt.y}px)`;
+          trail.style.strokeDashoffset = String(-(back ? at : at - tail));
+          if (p < 1) return void requestAnimationFrame(tick);
+          dot.remove();
+          trail.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = () => trail.remove();
+          done();
+        };
+        requestAnimationFrame(tick);
+      });
+
+    const chip = (path: SVGPathElement, text: string, kind: "req" | "res") => {
+      const pt = path.getPointAtLength(path.getTotalLength() / 2);
+      const c = document.createElement("span");
+      c.className = `chip ${kind}`;
+      c.textContent = text;
+      c.style.left = `${pt.x}px`;
+      c.style.top = `${pt.y}px`;
+      el.appendChild(c);
+      c.animate(
+        [
+          { opacity: 0, transform: "translate(-50%, -60%) scale(0.7)" },
+          { opacity: 1, transform: "translate(-50%, -150%) scale(1)", offset: 0.12 },
+          { opacity: 1, transform: "translate(-50%, -160%) scale(1)", offset: 0.85 },
+          { opacity: 0, transform: "translate(-50%, -200%) scale(0.95)" }
+        ],
+        { duration: 1700, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      ).onfinish = () => c.remove();
+    };
+
+    const ping = (n: HTMLElement) =>
+      n.animate(
+        [{ boxShadow: "0 0 0 0 rgba(255, 90, 31, 0.45)" }, { boxShadow: "0 0 0 10px rgba(255, 90, 31, 0)" }],
+        { duration: 600, easing: "ease-out" }
+      );
+
+    const refresh = (n: HTMLElement, kind: Client) =>
+      n.querySelectorAll<HTMLElement>(".vis i.l").forEach((l, k) =>
+        l.animate(
+          kind === "web"
+            ? [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }]
+            : [{ transform: "translateY(12px)", opacity: 0 }, { transform: "none", opacity: 1 }],
+          { duration: 650, delay: k * 90, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "backwards" }
+        )
+      );
+
+    const fire = async (who: Client) => {
+      const c = (who === "web" ? web : mobile).current,
+        p = (who === "web" ? wWeb : wMobile).current,
+        a = api.current,
+        d = db.current,
+        pd = wDb.current;
+      if (!c || !p || !a || !d || !pd) return;
+      c.querySelector(".vis")?.animate([{ scale: 1 }, { scale: 0.9 }, { scale: 1 }], { duration: 320, easing: "ease-out" });
+      hold(c, "sending", 600);
+      chip(p, who === "web" ? "POST /chat" : "GET /feed", "req");
+      await along(p, 800, false, "req");
+      ping(a);
+      hold(a, "busy", 1500);
+      await wait(180);
+      await along(pd, 460, false, "req");
+      ping(d);
+      hold(d, "busy", 800);
+      await wait(320);
+      await along(pd, 460, true, "res");
+      await wait(140);
+      chip(p, `200 · ${18 + Math.round(Math.random() * 36)}ms`, "res");
+      await along(p, 800, true, "res");
+      ping(c);
+      refresh(c, who);
+      setServed((n) => n + 1);
+    };
+
+    let timer = 0,
+      visible = false,
+      next: Client = "web";
+    const schedule = (ms: number) => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (visible && !document.hidden) {
+          fire(next);
+          next = next === "web" ? "mobile" : "web";
+        }
+        schedule(3600);
+      }, ms);
+    };
+    poke.current = (who) => {
+      fire(who);
+      next = who === "web" ? "mobile" : "web";
+      schedule(4200);
+    };
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        if (visible) schedule(1400);
+        else clearTimeout(timer);
+      },
+      { threshold: 0.35 }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      clearTimeout(timer);
+    };
+  }, []);
+
+  const client = (who: Client, ref: typeof web, kind: string, title: string, sub: string, n: number) => (
+    <button
+      ref={ref}
+      type="button"
+      className="node client"
+      onMouseMove={spotlight}
+      onClick={() => poke.current(who)}
+      data-cursor="send"
+      aria-label={`${title}: send a request`}
+      style={{ "--n": n } as CSSProperties}
+    >
+      <Vis kind={kind} />
+      <h3>{title}</h3>
+      <p>{sub}</p>
+    </button>
+  );
+
   return (
-    <div className="system" role="img" aria-label="Frontend and mobile apps connect to a backend and database, running on infrastructure.">
-      <div className="clients">
-        <Node kind="browser" title="Frontend" sub="Web" n={0} />
-        <Node kind="phone" title="Mobile" sub="iOS · Android" n={1} />
+    <figure className="system-wrap">
+      <div className="system" ref={root}>
+        <div className="clients">
+          {client("web", web, "browser", "Frontend", "Web", 0)}
+          {client("mobile", mobile, "phone", "Mobile", "iOS · Android", 1)}
+        </div>
+        <span className="gap" />
+        <div className="infra">
+          <span className="infra-label">
+            <span className="pulse" /> Infra
+          </span>
+          <div className="node" ref={api} onMouseMove={spotlight} style={{ "--n": 2 } as CSSProperties}>
+            <Vis kind="server" />
+            <h3>Backend</h3>
+            <p>APIs</p>
+          </div>
+          <span className="gap" />
+          <div className="node" ref={db} onMouseMove={spotlight} style={{ "--n": 3 } as CSSProperties}>
+            <Vis kind="db" />
+            <h3>Database</h3>
+            <p>Data</p>
+          </div>
+          <span className="served" aria-hidden="true">
+            served <b key={served}>{String(served).padStart(4, "0")}</b>
+          </span>
+        </div>
+        <svg ref={svg} className="wires" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w || 1} ${geo.h || 1}`} aria-hidden="true">
+          <path ref={wWeb} className="wire" d={geo.web} style={{ "--i": 0 } as CSSProperties} />
+          <path ref={wMobile} className="wire" d={geo.mobile} style={{ "--i": 1 } as CSSProperties} />
+          <path ref={wDb} className="wire" d={geo.db} style={{ "--i": 2 } as CSSProperties} />
+        </svg>
       </div>
-      <span className="link" style={{ "--n": 1.5 } as CSSProperties} />
-      <div className="infra">
-        <span className="infra-label">
-          <span className="pulse" /> Infra
+      <figcaption className="sys-hint">
+        <span>
+          <i className="key req" /> request
         </span>
-        <Node kind="server" title="Backend" sub="APIs" n={2} />
-        <span className="link" style={{ "--n": 2.5 } as CSSProperties} />
-        <Node kind="db" title="Database" sub="Data" n={3} />
-      </div>
-    </div>
+        <span>
+          <i className="key res" /> response
+        </span>
+        <span className="try">Tap a client to send one.</span>
+      </figcaption>
+    </figure>
   );
 }
 

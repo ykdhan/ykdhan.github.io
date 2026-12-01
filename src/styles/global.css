@@ -669,8 +669,11 @@ main {
 .muted {
   color: var(--text-3);
 }
+.system-wrap {
+  margin: 48px 0 0;
+}
 .system {
-  margin-top: 48px;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -704,6 +707,37 @@ main {
   text-transform: uppercase;
   color: var(--accent);
 }
+.gap {
+  flex: 1 1 88px;
+  min-width: 64px;
+  max-width: 150px;
+  align-self: stretch;
+}
+.infra .gap {
+  flex-basis: 72px;
+  max-width: 110px;
+}
+.served {
+  position: absolute;
+  right: 18px;
+  bottom: 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+}
+.served b {
+  display: inline-block;
+  font-weight: 500;
+  color: var(--accent);
+  animation: tick-up 0.45s var(--spring);
+}
+@keyframes tick-up {
+  from {
+    transform: translateY(70%);
+    opacity: 0;
+  }
+}
 .infra-label .pulse {
   width: 6px;
   height: 6px;
@@ -718,6 +752,18 @@ main {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   transition: border-color 0.3s, transform 0.4s var(--ease);
+}
+button.node {
+  display: block;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.node.sending,
+.node.busy {
+  border-color: rgba(255, 90, 31, 0.6);
 }
 .node::after {
   content: "";
@@ -744,17 +790,6 @@ main {
     transform: translateY(16px) scale(0.9);
   }
 }
-.in .link {
-  animation: draw-x 0.6s var(--ease) calc(200ms + var(--n) * 160ms) backwards;
-}
-@keyframes draw-x {
-  from {
-    transform: scaleX(0);
-  }
-}
-.link {
-  transform-origin: left center;
-}
 .vis {
   transition: transform 0.5s var(--spring);
 }
@@ -773,60 +808,6 @@ main {
   font-family: var(--mono);
   font-size: 12px;
   color: var(--text-3);
-}
-
-/* connectors with travelling packets */
-.link {
-  position: relative;
-  flex: 1 1 56px;
-  min-width: 56px;
-  max-width: 120px;
-  height: 2px;
-  background: var(--line-strong);
-}
-.link::before,
-.link::after {
-  content: "";
-  position: absolute;
-  top: -3px;
-  left: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 10px rgba(255, 90, 31, 0.8);
-  animation: packet-x 2.4s linear infinite;
-}
-.link::after {
-  animation-delay: 1.2s;
-}
-@keyframes packet-x {
-  0% {
-    left: 0;
-    opacity: 0;
-  }
-  15%,
-  85% {
-    opacity: 1;
-  }
-  100% {
-    left: calc(100% - 8px);
-    opacity: 0;
-  }
-}
-@keyframes packet-y {
-  0% {
-    top: 0;
-    opacity: 0;
-  }
-  15%,
-  85% {
-    opacity: 1;
-  }
-  100% {
-    top: calc(100% - 8px);
-    opacity: 0;
-  }
 }
 
 /* mini illustrations */
@@ -864,7 +845,6 @@ main {
   border-radius: 3px;
   background: var(--text-3);
   transform-origin: left;
-  animation: grow 3s var(--ease) infinite;
 }
 .vis.browser i.l {
   left: 18px;
@@ -876,26 +856,11 @@ main {
 .vis.browser .l2 {
   top: 38px;
   width: 50%;
-  animation-delay: 0.3s;
   background: var(--accent);
 }
 .vis.browser .l3 {
   top: 50px;
   width: 60%;
-  animation-delay: 0.6s;
-}
-@keyframes grow {
-  0% {
-    transform: scaleX(0);
-  }
-  35%,
-  85% {
-    transform: scaleX(1);
-  }
-  100% {
-    transform: scaleX(1);
-    opacity: 0;
-  }
 }
 .vis.phone::before {
   content: "";
@@ -913,8 +878,6 @@ main {
 .vis.phone i.l {
   left: calc(50% - 15px);
   width: 30px;
-  animation-name: feed;
-  animation-duration: 3.2s;
 }
 .vis.phone .l1 {
   top: 20px;
@@ -922,26 +885,9 @@ main {
 .vis.phone .l2 {
   top: 34px;
   background: var(--accent);
-  animation-delay: 0.25s;
 }
 .vis.phone .l3 {
   top: 48px;
-  animation-delay: 0.5s;
-}
-@keyframes feed {
-  0% {
-    transform: translateY(14px);
-    opacity: 0;
-  }
-  25%,
-  80% {
-    transform: none;
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-8px);
-    opacity: 0;
-  }
 }
 .vis.server i.rack,
 .vis.db i.disc {
@@ -969,7 +915,8 @@ main {
   height: 5px;
   border-radius: 50%;
   background: var(--accent);
-  animation: led 1.6s ease-in-out infinite;
+  animation: led 2.4s ease-in-out infinite;
+  transition: background 0.2s;
 }
 .vis.server .r2::after {
   animation-delay: 0.5s;
@@ -1009,15 +956,6 @@ main {
 .vis.db .d3 {
   top: 52px;
 }
-.vis.db i.disc {
-  animation: disc 2.4s ease-in-out infinite;
-}
-.vis.db .d2 {
-  animation-delay: 0.3s;
-}
-.vis.db .d3 {
-  animation-delay: 0.6s;
-}
 @keyframes disc {
   0%,
   100% {
@@ -1028,6 +966,139 @@ main {
     border-color: var(--accent);
     background: var(--accent-soft);
   }
+}
+
+/* request lifecycle states */
+.node.busy .vis.server i.rack {
+  border-color: rgba(255, 90, 31, 0.55);
+  transition: border-color 0.2s;
+}
+.vis.server i.rack {
+  transition: border-color 0.6s;
+}
+.node.busy .vis.server i.rack::after {
+  animation: led-fast 0.22s steps(2) infinite;
+}
+.node.busy .vis.server .r2::after {
+  animation-delay: 0.07s;
+}
+.node.busy .vis.server .r3::after {
+  animation-delay: 0.14s;
+}
+@keyframes led-fast {
+  50% {
+    opacity: 0.15;
+  }
+}
+.node.busy .vis.db i.disc {
+  animation: disc 0.8s ease-in-out;
+}
+.node.busy .vis.db .d2 {
+  animation-delay: 0.12s;
+}
+.node.busy .vis.db .d3 {
+  animation-delay: 0.24s;
+}
+
+/* wires, packets and labels */
+.wires {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.wires path {
+  fill: none;
+  stroke-linecap: round;
+}
+.wire {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: var(--len) var(--len);
+  stroke-dashoffset: var(--len);
+  transition: stroke-dashoffset 1.1s var(--ease) calc(700ms + var(--i) * 180ms);
+}
+.in .wire {
+  stroke-dashoffset: 0;
+}
+.trail {
+  stroke-width: 3;
+}
+.trail.req {
+  stroke: var(--accent);
+  filter: drop-shadow(0 0 4px rgba(255, 90, 31, 0.8));
+}
+.trail.res {
+  stroke: var(--text);
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.5));
+}
+.packet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.packet.req {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.2), 0 0 14px rgba(255, 90, 31, 0.9);
+}
+.packet.res {
+  background: var(--text);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12), 0 0 12px rgba(255, 255, 255, 0.6);
+}
+.chip {
+  position: absolute;
+  z-index: 4;
+  padding: 3px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: #171717;
+  font: 500 11px/1.4 var(--mono);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.chip.req {
+  color: var(--accent);
+  border-color: rgba(255, 90, 31, 0.45);
+}
+.chip.res {
+  color: var(--text);
+}
+.sys-hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  margin-top: 28px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sys-hint span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.sys-hint .try {
+  color: var(--text-2);
+}
+.key {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.key.req {
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(255, 90, 31, 0.8);
+}
+.key.res {
+  background: var(--text);
 }
 
 /* contact */
@@ -1184,34 +1255,20 @@ main {
   .infra {
     flex-direction: column;
     width: 100%;
-    padding: 36px 20px 20px;
+    padding: 36px 20px 30px;
   }
   .infra .node {
     width: 100%;
   }
-  .link {
-    flex: 0 0 44px;
+  .gap,
+  .infra .gap {
+    flex: 0 0 64px;
     min-width: 0;
     max-width: none;
-    width: 2px;
-    height: 44px;
+    align-self: stretch;
   }
-  .link::before,
-  .link::after {
-    top: 0;
-    left: -3px;
-    animation-name: packet-y;
-  }
-  .link {
-    transform-origin: center top;
-  }
-  .in .link {
-    animation-name: draw-y;
-  }
-  @keyframes draw-y {
-    from {
-      transform: scaleY(0);
-    }
+  .served {
+    bottom: 8px;
   }
   .scroll-cue {
     display: none;
