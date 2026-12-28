@@ -54,7 +54,7 @@ const Header = () => {
               color: "var(--color-font-light)"
             }}
           >
-            {locale === Locale.KO ? "한영광" : "YK"}
+            {locale === Locale.KO ? "한영광" : "David Han"}
           </Text>
         </div>
         <button
