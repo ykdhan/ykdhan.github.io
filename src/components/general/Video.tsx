@@ -1,61 +1,51 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-const Video = ({ src, style, ...props }) => {
-  const ref = useRef(null);
-  const videoRef = useRef(null);
-  const [loaded, setLoaded] = useState(false);
-  const [inView, setInView] = useState(false);
+interface Props {
+  src: string;
+  width: number;
+  height: number;
+  title: string;
+}
 
+const Video = ({ src, width, height, title }: Props) => {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  // Loads and plays near the viewport, pauses away from it.
   useEffect(() => {
-    if (!ref.current) return;
+    const video = ref.current;
+    if (!video) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      video.controls = true;
+      video.preload = "metadata";
+      return;
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setInView(entry.isIntersecting);
+        // play() rejects when a quick scroll pauses it before it has loaded
+        if (entry.isIntersecting) video.play().catch(() => {});
+        else video.pause();
       },
-      {
-        rootMargin: "200px"
-      }
+      { rootMargin: "200px" }
     );
-    observer.observe(ref.current as Element);
-    return () => {
-      observer.disconnect();
-    };
-  }, [ref.current]);
-
-  useEffect(() => {
-    if (inView) {
-      if (!loaded) {
-        setLoaded(true);
-        videoRef.current.load();
-      } else {
-        videoRef.current.play();
-      }
-    } else if (loaded) {
-      videoRef.current.pause();
-    }
-  }, [inView]);
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div ref={ref} style={style}>
-      <video
-        ref={videoRef}
-        src={src}
-        playsInline
-        muted
-        loop
-        preload={"none"}
-        onLoadedData={() => {
-          videoRef.current.play();
-        }}
-        style={{
-          width: "100%",
-          height: "100%",
-          ...style
-        }}
-        {...props}
-      />
-    </div>
+    <video
+      ref={ref}
+      src={src}
+      width={width}
+      height={height}
+      aria-label={title}
+      playsInline
+      muted
+      loop
+      preload="none"
+      style={{ aspectRatio: `${width} / ${height}` }}
+    />
   );
 };
 

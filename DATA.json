@@ -49,11 +49,15 @@
       "media": [
         {
           "type": "image",
-          "source": "/images/projects/preview-outschool-1.png"
+          "source": "/images/projects/preview-outschool-1.png",
+          "width": 1460,
+          "height": 1240
         },
         {
           "type": "image",
-          "source": "/images/projects/preview-outschool-2.png"
+          "source": "/images/projects/preview-outschool-2.png",
+          "width": 1460,
+          "height": 1240
         }
       ]
     },
@@ -97,15 +101,20 @@
       "media": [
         {
           "type": "image",
-          "source": "/images/projects/preview-heso-1.png"
+          "source": "/images/projects/preview-heso-1.png",
+          "width": 662,
+          "height": 914
         },
         {
           "type": "image",
-          "source": "/images/projects/preview-heso-2.png"
+          "source": "/images/projects/preview-heso-2.png",
+          "width": 662,
+          "height": 914
         }
       ],
       "link": "https://apps.apple.com/us/app/heso-ai-digital-journal/id6743146983",
-      "color": "#3fae8a"
+      "color": "#3fae8a",
+      "mediaDirection": "vertical"
     },
     {
       "company": {
@@ -153,15 +162,21 @@
       "media": [
         {
           "type": "video",
-          "source": "/videos/projects/preview-plang-m-1.mp4"
+          "source": "/videos/projects/preview-plang-m-1.mp4",
+          "width": 886,
+          "height": 1920
         },
         {
           "type": "video",
-          "source": "/videos/projects/preview-plang-m-2.mp4"
+          "source": "/videos/projects/preview-plang-m-2.mp4",
+          "width": 886,
+          "height": 1920
         },
         {
           "type": "video",
-          "source": "/videos/projects/preview-plang-m-3.mp4"
+          "source": "/videos/projects/preview-plang-m-3.mp4",
+          "width": 886,
+          "height": 1920
         }
       ]
     },
@@ -201,11 +216,15 @@
       "media": [
         {
           "type": "image",
-          "source": "/images/projects/preview-markhub-1.jpg"
+          "source": "/images/projects/preview-markhub-1.jpg",
+          "width": 800,
+          "height": 488
         },
         {
           "type": "image",
-          "source": "/images/projects/preview-markhub-2.jpg"
+          "source": "/images/projects/preview-markhub-2.jpg",
+          "width": 800,
+          "height": 488
         }
       ]
     },
@@ -245,11 +264,15 @@
       "media": [
         {
           "type": "image",
-          "source": "/images/projects/preview-og-xyz-1.png"
+          "source": "/images/projects/preview-og-xyz-1.png",
+          "width": 752,
+          "height": 475
         },
         {
           "type": "image",
-          "source": "/images/projects/preview-og-xyz-2.png"
+          "source": "/images/projects/preview-og-xyz-2.png",
+          "width": 752,
+          "height": 475
         }
       ]
     },
@@ -282,15 +305,21 @@
       "media": [
         {
           "type": "image",
-          "source": "/images/projects/preview-og-3.png"
+          "source": "/images/projects/preview-og-3.png",
+          "width": 400,
+          "height": 866
         },
         {
           "type": "image",
-          "source": "/images/projects/preview-og-2.png"
+          "source": "/images/projects/preview-og-2.png",
+          "width": 400,
+          "height": 866
         },
         {
           "type": "image",
-          "source": "/images/projects/preview-og-7.png"
+          "source": "/images/projects/preview-og-7.png",
+          "width": 400,
+          "height": 866
         }
       ]
     },
@@ -327,11 +356,15 @@
       "media": [
         {
           "type": "video",
-          "source": "/videos/projects/preview-fold4-1.mp4"
+          "source": "/videos/projects/preview-fold4-1.mp4",
+          "width": 1082,
+          "height": 720
         },
         {
           "type": "video",
-          "source": "/videos/projects/preview-fold4-2.mp4"
+          "source": "/videos/projects/preview-fold4-2.mp4",
+          "width": 1082,
+          "height": 720
         }
       ]
     },
@@ -375,11 +408,15 @@
       "media": [
         {
           "type": "video",
-          "source": "/videos/projects/preview-fave-1.mp4"
+          "source": "/videos/projects/preview-fave-1.mp4",
+          "width": 1082,
+          "height": 720
         },
         {
           "type": "video",
-          "source": "/videos/projects/preview-fave-2.mp4"
+          "source": "/videos/projects/preview-fave-2.mp4",
+          "width": 1082,
+          "height": 720
         }
       ]
     },
@@ -415,11 +452,15 @@
       "media": [
         {
           "type": "video",
-          "source": "/videos/projects/preview-s22-2.mp4"
+          "source": "/videos/projects/preview-s22-2.mp4",
+          "width": 1082,
+          "height": 720
         },
         {
           "type": "video",
-          "source": "/videos/projects/preview-s22-3.mp4"
+          "source": "/videos/projects/preview-s22-3.mp4",
+          "width": 1082,
+          "height": 720
         }
       ]
     },
@@ -455,11 +496,15 @@
       "media": [
         {
           "type": "video",
-          "source": "/videos/projects/preview-fold3-2.mp4"
+          "source": "/videos/projects/preview-fold3-2.mp4",
+          "width": 1082,
+          "height": 720
         },
         {
           "type": "video",
-          "source": "/videos/projects/preview-fold3-3.mp4"
+          "source": "/videos/projects/preview-fold3-3.mp4",
+          "width": 1082,
+          "height": 720
         }
       ]
     },
@@ -492,11 +537,15 @@
       "media": [
         {
           "type": "image",
-          "source": "/images/projects/preview-jangsu-1.png"
+          "source": "/images/projects/preview-jangsu-1.png",
+          "width": 1201,
+          "height": 800
         },
         {
           "type": "image",
-          "source": "/images/projects/preview-jangsu-2.png"
+          "source": "/images/projects/preview-jangsu-2.png",
+          "width": 1201,
+          "height": 800
         }
       ]
     },
@@ -535,11 +584,15 @@
       "media": [
         {
           "type": "image",
-          "source": "/images/projects/preview-secureflare-1.png"
+          "source": "/images/projects/preview-secureflare-1.png",
+          "width": 952,
+          "height": 485
         },
         {
           "type": "image",
-          "source": "/images/projects/preview-secureflare-2.png"
+          "source": "/images/projects/preview-secureflare-2.png",
+          "width": 713,
+          "height": 382
         }
       ]
     }

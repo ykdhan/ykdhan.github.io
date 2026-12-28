@@ -1,10 +1,7 @@
-import ProjectLanguage from "./ProjectLanguage";
-import { useRecoilState } from "recoil";
-import { appState } from "../states/appState";
-import ProjectMedia from "./ProjectMedia";
 import { LANGUAGE_COLORS } from "../consts";
-import Text from "./general/Text";
-import Link from "./general/Link";
+import Icon from "./Icon";
+import ProjectLanguage from "./ProjectLanguage";
+import ProjectMedia, { MediaItem } from "./ProjectMedia";
 
 interface Props {
   title: string;
@@ -12,7 +9,7 @@ interface Props {
   company: string;
   languages: string[];
   contribution: string[];
-  media: { type: string; source: string }[];
+  media: MediaItem[];
   link?: string;
   mediaDirection?: string;
 }
@@ -26,121 +23,45 @@ const Project = ({
   media,
   link,
   mediaDirection
-}: Props) => {
-  const [app, _] = useRecoilState(appState);
-
-  return (
-    <div>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-start",
-          gap: 24,
-          marginBottom: 32
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            width: "100%",
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between"
-          }}
+}: Props) => (
+  <article className="project">
+    <div className="project-head">
+      <h2>
+        {title} <span>{company}</span>
+      </h2>
+      {link && (
+        <a
+          className="icon-button"
+          href={link}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={title}
         >
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                flexWrap: "wrap",
-                alignItems: "center",
-                gap: app.isMobile ? 8 : 10,
-                marginBottom: 6
-              }}
-            >
-              <Text bold style={{ fontSize: app.isMobile ? 18 : 20 }}>
-                {title}
-              </Text>
-              <Text
-                style={{
-                  fontSize: app.isMobile ? 18 : 20,
-                  color: "var(--color-font-light2)"
-                }}
-              >
-                {company}
-              </Text>
-            </div>
-            <Text
-              color={"var(--color-font-light2)"}
-              style={{
-                fontSize: 15
-              }}
-            >
-              {description}
-            </Text>
-          </div>
-
-          {link && <Link link={link} title={"🔗"} />}
-        </div>
-        <ul
-          style={{
-            display: "flex",
-            flexDirection: "row",
-            flexWrap: "wrap",
-            columnGap: app.isMobile ? 12 : 16,
-            rowGap: 16
-          }}
-        >
-          {languages.map((language, index) => (
+          <Icon name="external" />
+        </a>
+      )}
+    </div>
+    <ProjectMedia title={title} media={media} direction={mediaDirection} />
+    <div className="project-body">
+      <div>
+        <p className="project-description">{description}</p>
+        <ul className="chips">
+          {languages.map((language) => (
             <ProjectLanguage
-              key={index}
+              key={language}
               title={language}
               color={LANGUAGE_COLORS[language]}
             />
           ))}
         </ul>
-        <ul
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 10
-          }}
-        >
-          {contribution.map((item, index) => (
-            <li
-              key={index}
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                gap: 6
-              }}
-            >
-              <Text
-                style={{
-                  fontSize: app.isMobile ? 14 : 16,
-                  color: "var(--color-font-light3)"
-                }}
-              >
-                {"•"}
-              </Text>
-              <Text
-                style={{
-                  flex: 1,
-                  fontSize: app.isMobile ? 14 : 16,
-                  color: "var(--color-font-light3)"
-                }}
-              >
-                {item}
-              </Text>
-            </li>
-          ))}
-        </ul>
       </div>
-      <ProjectMedia media={media} direction={mediaDirection} />
+      <ul className="project-contribution">
+        {contribution.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
     </div>
-  );
-};
+  </article>
+);
 
 export default Project;

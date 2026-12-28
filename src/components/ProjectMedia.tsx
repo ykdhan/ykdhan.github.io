@@ -1,37 +1,59 @@
+import { useEffect, useRef, useState } from "react";
 import Video from "./general/Video";
-import Image from "./general/Image";
-import { useRecoilState } from "recoil";
-import { appState } from "../states/appState";
-import { Fragment } from "react";
+
+export interface MediaItem {
+  type: string;
+  source: string;
+  width: number;
+  height: number;
+}
 
 interface Props {
-  media: { type: string; source: string }[];
+  title: string;
+  media: MediaItem[];
   direction?: string;
 }
 
-const ProjectMedia = ({ media, direction = "horizontal" }: Props) => {
-  if (media.length === 0) {
-    return null;
-  }
+const ProjectMedia = ({ title, media, direction }: Props) => {
+  const ref = useRef<HTMLUListElement>(null);
+  const [active, setActive] = useState(false);
+
+  // In colour only while it crosses the middle of the screen.
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setActive(entry.isIntersecting),
+      { rootMargin: "-40% 0px -40% 0px" }
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const className = [
+    "media",
+    direction === "vertical" && "is-phone",
+    media.length === 3 && "is-three"
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <ul
-      style={{
-        display: "grid",
-        gridTemplateColumns:
-          direction === "horizontal" ? "1fr 1fr" : "1fr 1fr 1fr",
-        gap: "10px"
-      }}
-    >
-      {media.map((item, i) => (
-        <Fragment key={i}>
-          {item.type === "video" && (
-            <Video style={{ borderRadius: "8px" }} src={item.source} />
+    <ul ref={ref} className={className} data-active={active}>
+      {media.map(({ type, source, width, height }) => (
+        <li key={source}>
+          {type === "video" ? (
+            <Video src={source} width={width} height={height} title={title} />
+          ) : (
+            <img
+              src={source}
+              width={width}
+              height={height}
+              alt={title}
+              loading="lazy"
+              style={{ aspectRatio: `${width} / ${height}` }}
+            />
           )}
-          {item.type === "image" && (
-            <Image style={{ borderRadius: "8px" }} src={item.source} />
-          )}
-        </Fragment>
+        </li>
       ))}
     </ul>
   );
