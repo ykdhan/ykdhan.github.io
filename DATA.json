@@ -59,6 +59,56 @@
     },
     {
       "company": {
+        "ko": "개인 프로젝트",
+        "en": "Personal Project"
+      },
+      "title": {
+        "ko": "해소",
+        "en": "Heso"
+      },
+      "description": {
+        "ko": "AI 감정 저널 모바일 앱",
+        "en": "AI digital journal for mobile"
+      },
+      "languages": [
+        "React Native",
+        "Expo",
+        "TypeScript",
+        "Zustand",
+        "Supabase",
+        "OpenAI"
+      ],
+      "contribution": {
+        "ko": [
+          "대화 상대를 고르고 직접 설정하는 AI 친구 채팅",
+          "OpenAI Realtime과 WebRTC 기반 실시간 음성 대화",
+          "저널을 AI로 분석해 감정·스트레스 리포트 제공",
+          "Supabase 백엔드, 소셜 로그인, 인앱 구독 구현",
+          "9개 언어 지원, App Store·Google Play 출시"
+        ],
+        "en": [
+          "AI friend chat with selectable and custom personas",
+          "Real-time voice conversations with OpenAI Realtime and WebRTC",
+          "AI journal analysis with mood and stress reports",
+          "Supabase backend, social sign-in, and in-app subscriptions",
+          "Shipped to the App Store and Google Play in 9 languages"
+        ]
+      },
+      "media": [
+        {
+          "type": "image",
+          "source": "/images/projects/preview-heso-1.png"
+        },
+        {
+          "type": "image",
+          "source": "/images/projects/preview-heso-2.png"
+        }
+      ],
+      "link": "https://apps.apple.com/us/app/heso-ai-digital-journal/id6743146983",
+      "color": "#3fae8a"
+    },
+    {
+      "company": {
         "ko": "플랭",
         "en": "Plang Inc."
       },
