@@ -130,23 +130,20 @@ ul {
 // Introduction
 
 .intro {
-  padding-top: clamp(72px, 15vh, 168px);
-  padding-bottom: clamp(104px, 20vh, 208px);
+  padding-top: clamp(56px, 13vh, 144px);
+  padding-bottom: clamp(104px, 18vh, 192px);
 
+  // Four statements of equal weight: same size and colour, set apart by space.
   p {
-    font-size: clamp(25px, 2.95vw, 40px);
-    font-weight: 600;
-    line-height: 1.36;
-    letter-spacing: -0.03em;
-    color: var(--text-mute);
-    text-wrap: balance;
+    max-width: 30em;
+    font-size: clamp(21px, 2.3vw, 30px);
+    line-height: 1.55;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-wrap: pretty;
 
     & + p {
-      margin-top: 0.3em;
-    }
-
-    &:first-child {
-      color: var(--text);
+      margin-top: 1em;
     }
   }
 }
