@@ -29,15 +29,23 @@ const Header = () => {
         }}
       >
         <div
-          style={{ display: "flex", flexDirection: "row", flex: 1, gap: 10 }}
+          style={{
+            display: "flex",
+            flexDirection: app.isMobile ? "column" : "row",
+            flex: 1,
+            gap: app.isMobile ? 2 : 10,
+            wordBreak: "keep-all"
+          }}
         >
           <Text
             style={{
-              fontSize: app.isMobile ? 20 : 24,
+              fontSize: app.isMobile ? 15 : 24,
               color: "var(--color-font-light)"
             }}
           >
-            {locale === Locale.KO ? "풀스택 개발자" : "Fullstack Developer"}
+            {locale === Locale.KO
+              ? "풀스택 소프트웨어 엔지니어"
+              : "Fullstack Software Engineer"}
           </Text>
           <Text
             bold
