@@ -101,6 +101,12 @@
       "media": [
         {
           "type": "image",
+          "source": "/images/projects/preview-heso-4.webp",
+          "width": 924,
+          "height": 2000
+        },
+        {
+          "type": "image",
           "source": "/images/projects/preview-heso-1.webp",
           "width": 924,
           "height": 2000
@@ -114,12 +120,6 @@
         {
           "type": "image",
           "source": "/images/projects/preview-heso-3.webp",
-          "width": 924,
-          "height": 2000
-        },
-        {
-          "type": "image",
-          "source": "/images/projects/preview-heso-4.webp",
           "width": 924,
           "height": 2000
         }
