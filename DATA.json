@@ -1,14 +1,14 @@
 {
   "introduction": {
     "ko": [
-      "열정을 가지고 사람들에게 즐거움을 주고 기억에 남는 서비스를 만들고 있는 개발자입니다.",
-      "유익한 서비스를 제공하기 위해, 최신 트렌드를 따르며 사용자 경험(UX)과 사용자 인터페이스(UI)에 깊은 관심을 가지고 적극적으로 기여하고 있습니다",
-      "또한, 영향력 있는 개발자가 되기 위해, 가능한 모든 개발 분야의 지식과 경험을 쌓으려고 다양한 기회를 찾고 노력하고 있습니다."
+      "기억에 남는 제품을 만듭니다.",
+      "화면의 디테일부터 서버와 데이터까지, 하나의 경험으로 설계합니다.",
+      "웹, 모바일, 3D, 백엔드. 제품에 필요한 기술이라면 영역을 가리지 않습니다."
     ],
     "en": [
-      "With great passion, I create memorable services that bring joy to people.",
-      "In order to provide beneficial services, I actively follow the latest trends and contribute with a deep interest in user experience (UX) and user interface (UI).",
-      "Furthermore, to become an influential developer, I am seeking and striving for various opportunities to gain knowledge and experience in as many development fields as possible."
+      "I build products people remember.",
+      "From interface detail to servers and data, I design it all as one experience.",
+      "Web, mobile, 3D, backend: I go wherever the product needs me."
     ]
   },
   "projects": [
@@ -22,26 +22,24 @@
         "en": "Outschool"
       },
       "description": {
-        "ko": "어린이 온라인 학습 플랫폼",
-        "en": "Online Learning Platform for Kids"
+        "ko": "어린이를 위한 온라인 학습 플랫폼",
+        "en": "Online learning platform for kids"
       },
       "languages": ["React", "TypeScript", "GraphQL", "PostgreSQL", "Express"],
       "contribution": {
         "ko": [
-          "React, TypeScript를 활용한 웹 어플리케이션 풀스택 개발",
-          "GraphQL을 활용한 API 설계 및 개발",
-          "Express 기반 백엔드 서버 개발",
-          "PostgreSQL을 활용한 데이터베이스 스키마 설계 및 데이터 모델링",
-          "재사용성과 확장성을 고려한 컴포넌트 추상화 및 개발",
-          "웹 퍼포먼스 최적화 및 사용자 경험(UX) 개선"
+          "화면부터 서버까지 웹 앱 풀스택 개발",
+          "GraphQL API와 Express 서버 설계 및 구현",
+          "PostgreSQL 스키마 설계 및 데이터 모델링",
+          "재사용과 확장이 쉬운 컴포넌트 설계",
+          "웹 성능과 사용자 경험 개선"
         ],
         "en": [
-          "Full-stack web application development using React and TypeScript",
-          "API design and development using GraphQL",
-          "Backend server development based on Express",
-          "Database schema design and data modeling using PostgreSQL",
-          "Component abstraction and development considering reusability and scalability",
-          "Web performance optimization and user experience (UX) improvement"
+          "Full-stack web app development, from UI to server",
+          "GraphQL API and Express server design",
+          "PostgreSQL schema design and data modeling",
+          "Reusable, scalable component architecture",
+          "Web performance and UX improvements"
         ]
       },
       "link": "https://outschool.com/",
@@ -67,30 +65,33 @@
         "en": "Plang"
       },
       "description": {
-        "ko": "AI 개인맞춤 영어회화 모바일 어플리케이션",
-        "en": "AI-Driven English Conversation Mobile Application"
+        "ko": "AI 맞춤형 영어회화 앱",
+        "en": "AI-personalized English conversation app"
       },
-      "languages": ["React", "React Native", "TypeScript", "Redux", "Redux Saga", "Ruby on Rails"],
+      "languages": [
+        "React",
+        "React Native",
+        "TypeScript",
+        "Redux",
+        "Redux Saga",
+        "Ruby on Rails"
+      ],
       "contribution": {
-        "ko":[
-          "Observer 디자인 패턴과 Redux-Saga를 활용한 전체적인 앱 비즈니스 로직 개발",
-          "Presentational/Container 디자인 패턴을 활용한 View Component 추상화 및 분리",
-          "Factory 디자인 패턴과 Custom Hook을 활용한 다국어 Asset 관리 및 재사용",
-          "재사용성과 확장성을 고려한 Object-Oriented Programming",
-          "React Native 및 Android, iOS Native 모듈 버전 관리",
-          "Ruby on Rails를 활용한 REST API 및 백그라운드 Worker 개발",
-          "Database Schema 설계 및 확장성을 고려한 데이터 모델링",
-          "AppStore, GooglePlay 배포 및 앱 버전 관리"
+        "ko": [
+          "Redux-Saga와 Observer 패턴으로 앱 핵심 로직 구현",
+          "로직과 화면을 분리한 컴포넌트 구조 설계",
+          "Factory 패턴과 Custom Hook으로 다국어 에셋 관리 체계화",
+          "Rails REST API와 백그라운드 워커 개발",
+          "확장을 고려한 DB 스키마 설계",
+          "iOS·Android 네이티브 모듈 관리 및 스토어 배포"
         ],
         "en": [
-          "Development of overall app business logic using the Observer design pattern and Redux-Saga",
-          "Abstraction and separation of View Components using the Presentational/Container design pattern",
-          "Multilingual asset management and reuse utilizing the Factory design pattern and Custom Hooks",
-          "Object-Oriented Programming considering reusability and scalability",
-          "Version management of React Native and Android, iOS Native modules",
-          "Development of REST API and background workers using Ruby on Rails",
-          "Database schema design and data modeling considering scalability",
-          "App distribution on AppStore and GooglePlay"
+          "Core app logic with Redux-Saga and the Observer pattern",
+          "Component architecture separating logic from view",
+          "Multilingual asset system built on factories and custom hooks",
+          "Rails REST API and background workers",
+          "Database schema designed to scale",
+          "iOS and Android native modules and store releases"
         ]
       },
       "link": "https://apps.apple.com/us/app/%ED%94%8C%EB%9E%AD-al-%EC%98%81%EC%96%B4%ED%9A%8C%ED%99%94-%EC%8A%A4%ED%94%BC%ED%82%B9-%EB%B0%9C%EC%9D%8C/id1384279650",
@@ -113,7 +114,7 @@
       ]
     },
     {
-      "company":  {
+      "company": {
         "ko": "필디",
         "en": "feel.D Inc."
       },
@@ -122,24 +123,24 @@
         "en": "Markhub"
       },
       "description": {
-        "ko": "디자인 프로젝트를 위한 커뮤니케이션 서비스",
-        "en": "Communication Software for Design Project"
+        "ko": "디자인 프로젝트 협업 서비스",
+        "en": "Collaboration tool for design projects"
       },
       "languages": ["Flutter", "GetX", "Firebase", "GraphQL"],
       "contribution": {
         "ko": [
-          "Flutter를 활용한 웹 어플리케이션 개발",
-          "GetX를 활용한 상태관리 및 라우팅",
-          "Firebase, GraphQL을 활용한 데이터 통신",
-          "Text Editor 모듈 개발",
-          "반응형, 크로스 브라우징, 웹 퍼포먼스 최적화"
+          "Flutter 기반 웹 앱 개발",
+          "GetX로 상태 관리와 라우팅 구성",
+          "Firebase·GraphQL 데이터 연동",
+          "텍스트 에디터 모듈 개발",
+          "반응형, 크로스 브라우징, 성능 최적화"
         ],
         "en": [
-          "Web application development using Flutter",
-          "State management and routing using GetX",
-          "Data communication using Firebase and GraphQL",
-          "Development of Text Editor module",
-          "Responsive design, cross-browser compatibility, and web performance optimization"
+          "Web app built with Flutter",
+          "State management and routing with GetX",
+          "Firebase and GraphQL data integration",
+          "Text editor module",
+          "Responsive, cross-browser, performance-tuned"
         ]
       },
       "color": "#0c0c0c",
@@ -166,26 +167,26 @@
         "en": "OG.xyz"
       },
       "description": {
-        "ko": "암호화폐 커뮤니티 웹사이트",
-        "en": "Crypto Community Website"
+        "ko": "암호화폐 커뮤니티",
+        "en": "Crypto community"
       },
       "languages": ["Vue", "Nuxt", "TypeScript", "Pinia", "Vite"],
       "contribution": {
         "ko": [
-          "Vue.js를 활용한 UI 컴포넌트 개발",
-          "Nuxt.js를 활용한 Server-Side Rendering 구현 및 SEO 최적화",
-          "유저별 커스텀 레이아웃의 다이나믹 홈 화면 구현 및 렌더링 최적화",
-          "Pinterest와 같은 다이나믹 레이아웃의 Infinite Scroll 구현",
-          "오픈소스를 활용한 게시판 Text Editor 개발",
-          "반응형, 크로스 브라우징, 웹 퍼포먼스 최적화"
+          "유저별 맞춤 레이아웃 홈 화면 구현 및 렌더링 최적화",
+          "Pinterest 스타일 레이아웃의 무한 스크롤",
+          "Nuxt SSR 구현 및 SEO 최적화",
+          "오픈소스 기반 게시판 에디터 개발",
+          "Vue UI 컴포넌트 개발",
+          "반응형, 크로스 브라우징, 성능 최적화"
         ],
         "en": [
-          "UI component development using Vue.js",
-          "Implementation of Server-Side Rendering and SEO optimization using Nuxt.js",
-          "Implementation of dynamic home screen with user-specific custom layouts and rendering optimization",
-          "Implementation of Infinite Scroll with dynamic layout similar to Pinterest",
-          "Development of Text Editor utilizing an open source project",
-          "Responsive design, cross-browser compatibility, and web performance optimization"
+          "Per-user home screen layouts, optimized for rendering",
+          "Infinite scroll in a Pinterest-style layout",
+          "Server-side rendering and SEO with Nuxt",
+          "Post editor built on open source",
+          "Vue UI components",
+          "Responsive, cross-browser, performance-tuned"
         ]
       },
       "color": "#3ce642",
@@ -210,20 +211,18 @@
         "en": "OG"
       },
       "description": {
-        "ko": "NFT 큐레이션 모바일 어플리케이션",
-        "en": "NFT Curation Mobile Application"
+        "ko": "NFT 큐레이션 앱",
+        "en": "NFT curation app"
       },
       "languages": ["Flutter", "Firebase"],
       "contribution": {
         "ko": [
-          "사용해 보지 않은 Flutter를 도입하여 모바일 어플리케이션 개발",
-          "Metamask와 같은 Web3 지갑 연동",
-          "3개월 내 AppStore, GooglePlay 베타 앱 출시"
+          "Flutter를 처음 도입해 3개월 내 양대 스토어 베타 출시",
+          "MetaMask 등 Web3 지갑 연동"
         ],
         "en": [
-          "Mobile app development using Flutter",
-          "Integration with Web3 wallets such as Metamask",
-          "Beta version release on AppStore and GooglePlay within 3 months"
+          "First Flutter project, in beta on both app stores within 3 months",
+          "Web3 wallet integration, including MetaMask"
         ]
       },
       "color": "#ff5135",
@@ -254,21 +253,21 @@
       },
       "description": {
         "ko": "삼성 갤럭시 언팩 웹사이트",
-        "en": "Samsung Galaxy Unpacked"
+        "en": "Samsung Galaxy Unpacked website"
       },
       "languages": ["HTML", "SASS", "jQuery"],
       "contribution": {
         "ko": [
-          "영상을 활용한 스크롤 애니메이션 구현",
-          "웹 표준, 접근성을 고려한 반응형 웹사이트 제작",
-          "SEO, 크로스 브라우징, 웹 퍼포먼스 최적화",
-          "다국어 지원을 위한 i18n 구현"
+          "스크롤에 반응하는 영상 애니메이션",
+          "웹 표준과 접근성을 갖춘 반응형 구현",
+          "다국어(i18n) 지원",
+          "SEO, 크로스 브라우징, 성능 최적화"
         ],
         "en": [
-          "Implementation of scroll animation using videos",
-          "Creation of responsive websites considering web standards and accessibility",
-          "SEO, cross-browser compatibility, and web performance optimization",
-          "Implementation of i18n for multi-language support"
+          "Scroll-driven video animation",
+          "Responsive, standards-based, accessible build",
+          "Multi-language support (i18n)",
+          "SEO, cross-browser support, and performance"
         ]
       },
       "color": "#96b6c8",
@@ -295,31 +294,27 @@
       },
       "description": {
         "ko": "Fave 공식 3D 웹사이트",
-        "en": "Fave Official Website in 3D"
+        "en": "Fave's official 3D website"
       },
       "languages": ["Three.js", "Gulp.js", "JavaScript", "HTML", "SASS"],
       "contribution": {
         "ko": [
-          "Three.js를 활용한 3D 모션 구현",
-          "3D 모델, 빛, 카메라 제어 및 텍스처 매핑",
-          "2D에서 3D로의 전환 애니메이션 구현",
-          "스크롤 기반 애니메이션 구현 및 렌더링 최적화",
-          "Gulp.js를 활용한 프로젝트 빌드 및 번들링",
-          "웹 표준, 접근성을 고려한 반응형 웹사이트 제작",
-          "SEO, 크로스 브라우징, 웹 퍼포먼스 최적화",
           "AWWWARDS 'Honorable Mention' 선정",
-          "GSAP 'Site of the Day' 선정"
+          "GSAP 'Site of the Day' 선정",
+          "Three.js 3D 모션: 모델, 조명, 카메라, 텍스처 제어",
+          "2D에서 3D로 이어지는 전환 애니메이션",
+          "스크롤 애니메이션 및 렌더링 최적화",
+          "웹 표준과 접근성을 갖춘 반응형 구현",
+          "SEO, 크로스 브라우징, 성능 최적화"
         ],
-        "en":  [
-          "Implementation of 3D motion using Three.js",
-          "Control of 3D models, lights, cameras, and texture mapping",
-          "Implementation of transition animations from 2D to 3D",
-          "Implementation of scroll-based animations and rendering optimization",
-          "Project building and bundling using Gulp.js",
-          "Creation of responsive websites considering web standards and accessibility",
-          "SEO, cross-browser compatibility, and web performance optimization",
-          "Selected for AWWWARDS 'Honorable Mention'",
-          "Selected for GSAP 'Site of the Day'"
+        "en": [
+          "Awwwards 'Honorable Mention'",
+          "GSAP 'Site of the Day'",
+          "Three.js motion: models, lighting, cameras, textures",
+          "Seamless 2D-to-3D transitions",
+          "Scroll animation and rendering optimization",
+          "Responsive, standards-based, accessible build",
+          "SEO, cross-browser support, and performance"
         ]
       },
       "color": "#4b377b",
@@ -347,22 +342,22 @@
       },
       "description": {
         "ko": "삼성 갤럭시 언팩 웹사이트",
-        "en": "Samsung Galaxy Unpacked"
+        "en": "Samsung Galaxy Unpacked website"
       },
       "color": "#b27d89",
       "languages": ["HTML", "SASS", "jQuery"],
       "contribution": {
-        "ko":[
-          "영상, 이미지를 활용한 스크롤 기반 애니메이션 구현",
-          "웹 표준, 접근성을 고려한 반응형 웹사이트 제작",
-          "SEO, 크로스 브라우징, 웹 퍼포먼스 최적화",
-          "다국어 지원을 위한 i18n 구현"
+        "ko": [
+          "영상과 이미지를 결합한 스크롤 애니메이션",
+          "웹 표준과 접근성을 갖춘 반응형 구현",
+          "다국어(i18n) 지원",
+          "SEO, 크로스 브라우징, 성능 최적화"
         ],
         "en": [
-          "Implementation of scroll-based animations using videos and images",
-          "Creation of responsive websites considering web standards and accessibility",
-          "SEO, cross-browser compatibility, and web performance optimization",
-          "Implementation of i18n for multi-language support"
+          "Scroll-driven animation combining video and images",
+          "Responsive, standards-based, accessible build",
+          "Multi-language support (i18n)",
+          "SEO, cross-browser support, and performance"
         ]
       },
       "media": [
@@ -387,24 +382,22 @@
       },
       "description": {
         "ko": "삼성 갤럭시 언팩 웹사이트",
-        "en": "Samsung Galaxy Unpacked"
+        "en": "Samsung Galaxy Unpacked website"
       },
       "color": "#363636",
       "languages": ["Three.js", "HTML", "SASS", "jQuery"],
       "contribution": {
         "ko": [
-          "Three.js를 활용한 3D 모션 구현",
-          "스크롤 기반 애니메이션 구현",
-          "웹 표준, 접근성을 고려한 반응형 웹사이트 제작",
-          "SEO, 크로스 브라우징, 웹 퍼포먼스 최적화",
-          "다국어 지원을 위한 i18n 구현"
+          "Three.js 3D 모션과 스크롤 애니메이션",
+          "웹 표준과 접근성을 갖춘 반응형 구현",
+          "다국어(i18n) 지원",
+          "SEO, 크로스 브라우징, 성능 최적화"
         ],
         "en": [
-          "Implementation of 3D motion using Three.js",
-          "Implementation of scroll-based animations",
-          "Creation of responsive websites considering web standards and accessibility",
-          "SEO, cross-browser compatibility, and web performance optimization",
-          "Implementation of i18n for multi-language support"
+          "Three.js 3D motion and scroll animation",
+          "Responsive, standards-based, accessible build",
+          "Multi-language support (i18n)",
+          "SEO, cross-browser support, and performance"
         ]
       },
       "media": [
@@ -428,19 +421,19 @@
         "en": "Jangsu Cultural Center"
       },
       "description": {
-        "ko": "장수문화원 웹사이트",
-        "en": "Jangsu Cultural Center Website"
+        "ko": "지역 문화원 웹사이트",
+        "en": "Local cultural center website"
       },
       "color": "#eea84c",
       "languages": ["HTML", "SASS", "jQuery"],
       "contribution": {
         "ko": [
-          "웹 표준, 접근성을 고려한 반응형 웹사이트 제작",
-          "크로스 브라우징 및 웹 퍼포먼스 최적화"
+          "웹 표준과 접근성을 갖춘 반응형 구현",
+          "크로스 브라우징 및 성능 최적화"
         ],
         "en": [
-          "Creation of responsive websites considering web standards and accessibility",
-          "Cross-browser compatibility and web performance optimization"
+          "Responsive, standards-based, accessible build",
+          "Cross-browser support and performance"
         ]
       },
       "link": "https://jangsuculture.or.kr/",
@@ -465,26 +458,26 @@
         "en": "Web Monitoring Application"
       },
       "description": {
-        "ko": "Zabbix 기반 LG U+ 웹 모니터링 어플리케이션",
-        "en": "LG U+ Web Monitoring Application with Zabbix"
+        "ko": "LG U+ 네트워크 모니터링 서비스",
+        "en": "Network monitoring for LG U+"
       },
       "color": "#d31f32",
       "tags": ["OpenSource"],
       "languages": ["PHP", "Linux"],
       "contribution": {
-        "ko":[
-          "오픈소스 Zabbix를 활용한 네트워크 모니터링 앱 개발",
-          "Apache2 웹 서버, PostgreSQL 데이터베이스 구축",
-          "Docker를 활용한 환경 구축 및 배포 자동화",
-          "고가용성 및 확장성을 고려한 아키텍처 설계",
-          "회사 내부 요청사항에 맞는 UI, UX 변경"
-        ] ,
+        "ko": [
+          "오픈소스 Zabbix 기반 모니터링 앱 개발",
+          "고가용성과 확장성을 갖춘 아키텍처 설계",
+          "Docker 기반 환경 구축 및 배포 자동화",
+          "Apache2·PostgreSQL 서버 구축",
+          "사내 요구에 맞춘 UI/UX 개선"
+        ],
         "en": [
-          "Development of network monitoring app using open-source Zabbix",
-          "Setup of Apache2 web server and PostgreSQL database",
-          "Environment setup and deployment automation using Docker",
-          "Architecture design considering high availability and scalability",
-          "UI and UX modifications to meet internal company requirements"
+          "Monitoring app built on open-source Zabbix",
+          "Architecture for high availability and scale",
+          "Docker environments and automated deployment",
+          "Apache2 and PostgreSQL setup",
+          "UI/UX tailored to internal needs"
         ]
       },
       "media": [
