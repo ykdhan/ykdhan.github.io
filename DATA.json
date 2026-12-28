@@ -1,16 +1,16 @@
 {
   "introduction": {
     "ko": [
-      "기억에 남는 제품을 만듭니다.",
-      "AI를 연동해 제품에 생기를 불어넣습니다.",
-      "화면의 디테일부터 서버와 데이터까지, 하나의 경험으로 설계합니다.",
-      "웹, 모바일, 3D, 백엔드. 제품에 필요한 기술이라면 영역을 가리지 않습니다."
+      "오래 기억에 남는 제품을 만듭니다.",
+      "AI로 제품에 생기를 더합니다.",
+      "화면의 작은 디테일부터 서버와 데이터까지 직접 챙깁니다.",
+      "웹이든 모바일이든 3D든, 제품에 필요하면 만듭니다."
     ],
     "en": [
-      "I build products people remember.",
-      "I bring them to life with AI.",
-      "From interface detail to servers and data, I design it all as one experience.",
-      "Web, mobile, 3D, backend: I go wherever the product needs me."
+      "I build products that stay with people.",
+      "With AI, I make them feel more alive.",
+      "I care about the small details on screen and the servers and data behind them.",
+      "Web, mobile or 3D, I build whatever the product needs."
     ]
   },
   "projects": [
@@ -386,7 +386,7 @@
         "ko": [
           "AWWWARDS 'Honorable Mention' 선정",
           "GSAP 'Site of the Day' 선정",
-          "Three.js 3D 모션: 모델, 조명, 카메라, 텍스처 제어",
+          "Three.js로 모델, 조명, 카메라, 텍스처를 다루는 3D 모션 구현",
           "2D에서 3D로 이어지는 전환 애니메이션",
           "스크롤 애니메이션 및 렌더링 최적화",
           "웹 표준과 접근성을 갖춘 반응형 구현",
@@ -395,7 +395,7 @@
         "en": [
           "Awwwards 'Honorable Mention'",
           "GSAP 'Site of the Day'",
-          "Three.js motion: models, lighting, cameras, textures",
+          "Three.js motion with custom models, lighting, cameras and textures",
           "Seamless 2D-to-3D transitions",
           "Scroll animation and rendering optimization",
           "Responsive, standards-based, accessible build",
