@@ -271,6 +271,10 @@ ul {
     }
   }
 
+  &.is-four {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
   &.is-three {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -304,7 +308,11 @@ ul {
   }
 
   // Landscape work is unreadable side by side on a phone, so it stacks.
-  .media:not(.is-phone) {
+  .media.is-four {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .media:not(.is-phone, .is-four) {
     grid-template-columns: 1fr;
   }
 }

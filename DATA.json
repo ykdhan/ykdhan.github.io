@@ -101,20 +101,31 @@
       "media": [
         {
           "type": "image",
-          "source": "/images/projects/preview-heso-1.png",
-          "width": 662,
-          "height": 914
+          "source": "/images/projects/preview-heso-1.webp",
+          "width": 924,
+          "height": 2000
         },
         {
           "type": "image",
-          "source": "/images/projects/preview-heso-2.png",
-          "width": 662,
-          "height": 914
+          "source": "/images/projects/preview-heso-2.webp",
+          "width": 924,
+          "height": 2000
+        },
+        {
+          "type": "image",
+          "source": "/images/projects/preview-heso-3.webp",
+          "width": 924,
+          "height": 2000
+        },
+        {
+          "type": "image",
+          "source": "/images/projects/preview-heso-4.webp",
+          "width": 924,
+          "height": 2000
         }
       ],
       "link": "https://apps.apple.com/us/app/heso-ai-digital-journal/id6743146983",
-      "color": "#3fae8a",
-      "mediaDirection": "vertical"
+      "color": "#3fae8a"
     },
     {
       "company": {

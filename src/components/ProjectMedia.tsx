@@ -32,7 +32,8 @@ const ProjectMedia = ({ title, media, direction }: Props) => {
   const className = [
     "media",
     direction === "vertical" && "is-phone",
-    media.length === 3 && "is-three"
+    media.length === 3 && "is-three",
+    media.length === 4 && "is-four"
   ]
     .filter(Boolean)
     .join(" ");
