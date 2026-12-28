@@ -510,47 +510,6 @@
     },
     {
       "company": {
-        "ko": "페이브",
-        "en": "Fave Inc."
-      },
-      "title": {
-        "ko": "장수문화원",
-        "en": "Jangsu Cultural Center"
-      },
-      "description": {
-        "ko": "지역 문화원 웹사이트",
-        "en": "Local cultural center website"
-      },
-      "color": "#eea84c",
-      "languages": ["HTML", "SASS", "jQuery"],
-      "contribution": {
-        "ko": [
-          "웹 표준과 접근성을 갖춘 반응형 구현",
-          "크로스 브라우징 및 성능 최적화"
-        ],
-        "en": [
-          "Responsive, standards-based, accessible build",
-          "Cross-browser support and performance"
-        ]
-      },
-      "link": "https://jangsuculture.or.kr/",
-      "media": [
-        {
-          "type": "image",
-          "source": "/images/projects/preview-jangsu-1.png",
-          "width": 1201,
-          "height": 800
-        },
-        {
-          "type": "image",
-          "source": "/images/projects/preview-jangsu-2.png",
-          "width": 1201,
-          "height": 800
-        }
-      ]
-    },
-    {
-      "company": {
         "ko": "시큐어플레어",
         "en": "Secureflare Inc."
       },
