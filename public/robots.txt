@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://ykdhan.github.io/sitemap.xml
