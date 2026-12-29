@@ -148,6 +148,13 @@ ul {
   }
 }
 
+.contacts {
+  display: flex;
+  gap: 4px;
+  margin-top: 40px;
+  margin-left: -12px; // line the first glyph up with the text
+}
+
 // Projects
 
 .projects {
@@ -288,19 +295,6 @@ ul {
   .header h1 {
     flex-direction: column;
     font-size: 15px;
-  }
-
-  .header .wrap {
-    gap: 8px;
-  }
-
-  .header nav {
-    gap: 0;
-    margin-right: -10px;
-  }
-
-  .header .icon-button {
-    width: 40px;
   }
 
   .project-body {

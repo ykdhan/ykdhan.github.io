@@ -2,6 +2,7 @@ import "./assets/scss/common.scss";
 import { useEffect } from "react";
 import { useRecoilValue } from "recoil";
 import DATA from "../DATA.json";
+import Contacts from "./components/Contacts";
 import Header from "./components/Header";
 import Project from "./components/Project";
 import { localeState } from "./states/localeState";
@@ -21,6 +22,7 @@ function App() {
           {DATA.introduction[locale].map((item, i) => (
             <p key={i}>{item}</p>
           ))}
+          <Contacts />
         </section>
         <section className="projects">
           {DATA.projects.map((project, index) => (

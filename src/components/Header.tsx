@@ -26,22 +26,6 @@ const Header = () => {
           >
             <Icon name="globe" />
           </button>
-          <a
-            className="icon-button"
-            href="https://www.linkedin.com/in/ykdhan/"
-            target="_blank"
-            rel="noreferrer"
-            aria-label={isKorean ? "LinkedIn 프로필" : "LinkedIn profile"}
-          >
-            <Icon name="linkedin" />
-          </a>
-          <a
-            className="icon-button"
-            href="mailto:ykdhan@gmail.com"
-            aria-label={isKorean ? "이메일 보내기" : "Send an email"}
-          >
-            <Icon name="mail" />
-          </a>
         </nav>
       </div>
     </header>
