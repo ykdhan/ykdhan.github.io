@@ -76,8 +76,8 @@ ul {
     height: 20px;
   }
 
-  // LinkedIn's minimum size for the [in] logo, in its pure white.
-  svg.linkedin {
+  // Brand marks: pure white, at LinkedIn's minimum size for the [in] logo.
+  svg.mark {
     width: 21px;
     height: 21px;
     color: #fff;
@@ -94,8 +94,8 @@ ul {
       color: var(--bg);
     }
 
-    // On the light hover disc it switches to the black version.
-    &:hover svg.linkedin {
+    // On the light hover disc they switch to the black versions.
+    &:hover svg.mark {
       color: #000;
     }
   }
