@@ -76,6 +76,13 @@ ul {
     height: 20px;
   }
 
+  // LinkedIn's minimum size for the [in] logo, in its pure white.
+  svg.linkedin {
+    width: 21px;
+    height: 21px;
+    color: #fff;
+  }
+
   &:focus-visible {
     outline: 2px solid var(--text);
     outline-offset: 2px;
@@ -85,6 +92,11 @@ ul {
     &:hover {
       background: var(--text);
       color: var(--bg);
+    }
+
+    // On the light hover disc it switches to the black version.
+    &:hover svg.linkedin {
+      color: #000;
     }
   }
 }
